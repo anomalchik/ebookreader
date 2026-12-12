@@ -212,8 +212,10 @@
 <section class="space-y-5">
   {#if !activeCatalog}
     <!-- Saved Catalogs List -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold tracking-tight">{t('opds.title')}</h1>
+    <div class="flex items-center justify-between gap-2">
+      <h1 class="min-w-0 truncate text-xl font-bold tracking-tight sm:text-2xl">
+        {t('opds.title')}
+      </h1>
       {#if catalogs.length > 0}
         <button
           type="button"
@@ -221,7 +223,7 @@
             editingCatalog = null;
             dialogOpen = true;
           }}
-          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)]"
+          class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ui-accent)] px-3.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)] sm:min-h-11 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
         >
           <Icon name="plus" class="h-4 w-4" />
           <span>{t('opds.addCatalog')}</span>
