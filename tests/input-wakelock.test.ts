@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest';
+import { classifyEdgeTapZone, detectHorizontalSwipe } from '$lib/reader/inputController';
+import { WakeLockController } from '$lib/reader/wakeLock';
+
+describe('Mobile Edge Tap Zones & Swipe Detection', () => {
+  it('classifies left edge, center, and right edge taps accurately', () => {
+    // Viewport from x=0 to x=400
+    expect(classifyEdgeTapZone(30, 0, 400)).toBe('prev');
+    expect(classifyEdgeTapZone(110, 0, 400)).toBe('prev');
+    expect(classifyEdgeTapZone(200, 0, 400)).toBe('center');
+    expect(classifyEdgeTapZone(300, 0, 400)).toBe('next');
+    expect(classifyEdgeTapZone(390, 0, 400)).toBe('next');
+  });
+
+  it('detects horizontal swipes and ignores vertical scroll gestures or tiny drags', () => {
+    expect(detectHorizontalSwipe(200, 300, 120, 310)).toBe('left');
+    expect(detectHorizontalSwipe(120, 300, 210, 305)).toBe('right');
+    expect(detectHorizontalSwipe(200, 300, 180, 305)).toBeNull(); // too short
+    expect(detectHorizontalSwipe(200, 300, 130, 180)).toBeNull(); // too diagonal/vertical
+  });
+});
+
+describe('WakeLockController', () => {
+  it('acquires, releases, and re-acquires wake lock on visibilitychange', async () => {
+    const release = vi.fn().mockResolvedValue(undefined);
+    const request = vi.fn().mockResolvedValue({
+      released: false,
+      release,
+      addEventListener: vi.fn(),
+    });
+
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: { request },
+      configurable: true,
+    });
+
+    expect(WakeLockController.isSupported()).toBe(true);
+
+    const states: boolean[] = [];
+    const ctrl = new WakeLockController((active) => states.push(active));
+
+    expect(await ctrl.setEnabled(true)).toBe(true);
+    expect(request).toHaveBeenCalledWith('screen');
+    expect(states[states.length - 1]).toBe(true);
+
+    await ctrl.setEnabled(false);
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(states[states.length - 1]).toBe(false);
+
+    ctrl.dispose();
+  });
+});

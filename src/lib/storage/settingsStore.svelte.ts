@@ -1,0 +1,150 @@
+export type UiTheme = 'light' | 'dark';
+export type PageTheme = 'follow-ui' | 'sepia' | 'gray' | 'grass' | 'cherry' | 'sky';
+export type ReadingMode = 'paginated' | 'scroll';
+export type FontFamily = 'serif' | 'sans' | 'mono';
+export type TextAlign = 'justify' | 'left';
+
+export interface ReaderSettings {
+  uiTheme: UiTheme;
+  pageTheme: PageTheme;
+  readingMode: ReadingMode;
+  fontFamily: FontFamily;
+  fontSize: number;
+  lineHeight: number;
+  paragraphSpacing: number;
+  textIndent: number;
+  marginX: number;
+  marginY: number;
+  hyphenation: boolean;
+  textAlign: TextAlign;
+  wakeLock: boolean;
+}
+
+export const SETTINGS_STORAGE_KEY = 'ebookreader:settings';
+
+export const PAGE_THEMES: readonly PageTheme[] = [
+  'follow-ui',
+  'sepia',
+  'gray',
+  'grass',
+  'cherry',
+  'sky',
+] as const;
+
+export const DEFAULT_SETTINGS: ReaderSettings = {
+  uiTheme: 'light',
+  pageTheme: 'follow-ui',
+  readingMode: 'paginated',
+  fontFamily: 'serif',
+  fontSize: 18,
+  lineHeight: 1.55,
+  paragraphSpacing: 0.4,
+  textIndent: 1.25,
+  marginX: 24,
+  marginY: 20,
+  hyphenation: true,
+  textAlign: 'justify',
+  wakeLock: false,
+};
+
+function detectPreferredUiTheme(): UiTheme {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+export function loadSettings(): ReaderSettings {
+  const fallback: ReaderSettings = {
+    ...DEFAULT_SETTINGS,
+    uiTheme: detectPreferredUiTheme(),
+  };
+
+  if (typeof localStorage === 'undefined') {
+    return fallback;
+  }
+
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<ReaderSettings>;
+    return {
+      ...fallback,
+      ...parsed,
+      uiTheme: parsed.uiTheme === 'dark' || parsed.uiTheme === 'light' ? parsed.uiTheme : fallback.uiTheme,
+      pageTheme:
+        parsed.pageTheme && PAGE_THEMES.includes(parsed.pageTheme)
+          ? parsed.pageTheme
+          : fallback.pageTheme,
+      readingMode:
+        parsed.readingMode === 'paginated' || parsed.readingMode === 'scroll'
+          ? parsed.readingMode
+          : fallback.readingMode,
+      fontFamily:
+        parsed.fontFamily === 'serif' ||
+        parsed.fontFamily === 'sans' ||
+        parsed.fontFamily === 'mono'
+          ? parsed.fontFamily
+          : fallback.fontFamily,
+      textAlign:
+        parsed.textAlign === 'justify' || parsed.textAlign === 'left'
+          ? parsed.textAlign
+          : fallback.textAlign,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function applyUiThemeToDocument(theme: UiTheme): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.uiTheme = theme;
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', theme === 'dark' ? '#121214' : '#ffffff');
+  }
+}
+
+class SettingsStore {
+  state = $state<ReaderSettings>(loadSettings());
+
+  constructor() {
+    applyUiThemeToDocument(this.state.uiTheme);
+  }
+
+  private persist(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  update<K extends keyof ReaderSettings>(key: K, value: ReaderSettings[K]): void {
+    this.state[key] = value;
+    if (key === 'uiTheme') {
+      applyUiThemeToDocument(value as UiTheme);
+    }
+    this.persist();
+  }
+
+  toggleUiTheme(): void {
+    this.update('uiTheme', this.state.uiTheme === 'dark' ? 'light' : 'dark');
+  }
+
+  reset(): void {
+    const next: ReaderSettings = {
+      ...DEFAULT_SETTINGS,
+      uiTheme: this.state.uiTheme,
+    };
+    Object.assign(this.state, next);
+    this.persist();
+  }
+}
+
+export const settingsStore = new SettingsStore();
