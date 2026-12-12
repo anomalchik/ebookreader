@@ -58,22 +58,10 @@
       style="background: linear-gradient(to bottom, transparent, var(--page-bg));"
     ></div>
     <div class="safe-bottom bg-[var(--page-bg)] px-4">
-      <div class="mx-auto max-w-3xl space-y-1 py-2.5">
-        <div
-          class="flex items-center justify-end text-[10px] leading-none text-[var(--page-muted)] tabular-nums"
-        >
-          <span>
-            {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
-          </span>
-        </div>
-        <div class="h-[2px] w-full overflow-hidden rounded-full bg-[var(--page-muted)]/20">
-          {#if displayedPercent > 0}
-            <div
-              class="h-full bg-[var(--page-accent)]/70 transition-all duration-200"
-              style="width: {displayedPercent}%"
-            ></div>
-          {/if}
-        </div>
+      <div class="mx-auto flex max-w-3xl items-center justify-end py-2 text-[11px] leading-none text-[var(--page-muted)] tabular-nums">
+        <span>
+          {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
+        </span>
       </div>
     </div>
   </div>
