@@ -6,7 +6,6 @@
     currentPage: number;
     totalPages: number;
     globalRatio: number;
-    chapterTitle: string;
     toolbarVisible: boolean;
     canPrev: boolean;
     canNext: boolean;
@@ -19,7 +18,6 @@
     currentPage,
     totalPages,
     globalRatio,
-    chapterTitle,
     toolbarVisible,
     canPrev,
     canNext,
@@ -53,11 +51,10 @@
 
 <!-- Subtle always-visible bottom reading status strip -->
 {#if !toolbarVisible}
-  <div class="safe-bottom pointer-events-none fixed right-0 bottom-0 left-0 z-20 px-3 pb-1">
-    <div class="mx-auto max-w-3xl space-y-0.5">
-      <div class="flex items-center justify-between text-[10px] leading-tight text-[var(--page-muted)]">
-        <span class="truncate pr-3">{chapterTitle}</span>
-        <span class="shrink-0 tabular-nums">
+  <div class="safe-bottom pointer-events-none fixed right-0 bottom-0 left-0 z-20 px-4 pb-1.5">
+    <div class="mx-auto max-w-3xl space-y-1">
+      <div class="flex items-center justify-end text-[10px] leading-none text-[var(--page-muted)] tabular-nums">
+        <span>
           {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
         </span>
       </div>
@@ -70,7 +67,7 @@
     </div>
   </div>
 {:else}
-  <!-- Compact Interactive Bottom Toolbar -->
+  <!-- Compact Single-Row Interactive Bottom Toolbar -->
   <footer
     class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)]/95 text-[var(--ui-text)] backdrop-blur"
   >
@@ -87,25 +84,21 @@
           <Icon name="chevron-left" class="h-4 w-4" />
         </button>
 
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div class="flex items-center justify-between gap-2 text-[11px] leading-none text-[var(--ui-text-muted)]">
-            <span class="truncate font-medium text-[var(--ui-text)]">{chapterTitle}</span>
-            <span class="shrink-0 tabular-nums">
-              {t('reader.pageOf', { current: displayedPage, total: totalPages })} ({displayedPercent}%)
-            </span>
-          </div>
-          <input
-            type="range"
-            min="1"
-            max={Math.max(1, totalPages)}
-            step="1"
-            value={displayedPage}
-            oninput={handleScrubInput}
-            onchange={handleScrubCommit}
-            aria-label={t('reader.pageOf', { current: displayedPage, total: totalPages })}
-            class="h-1.5 w-full cursor-pointer accent-[var(--ui-accent)]"
-          />
-        </div>
+        <input
+          type="range"
+          min="1"
+          max={Math.max(1, totalPages)}
+          step="1"
+          value={displayedPage}
+          oninput={handleScrubInput}
+          onchange={handleScrubCommit}
+          aria-label={t('reader.pageOf', { current: displayedPage, total: totalPages })}
+          class="reader-range flex-1 cursor-pointer"
+        />
+
+        <span class="shrink-0 text-[11px] text-[var(--ui-text-muted)] tabular-nums">
+          {displayedPage}/{totalPages} · {displayedPercent}%
+        </span>
 
         <button
           type="button"

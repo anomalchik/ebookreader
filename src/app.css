@@ -296,3 +296,32 @@ body {
   margin: 1.2em auto;
   width: 45%;
 }
+
+/* Slim range scrubber for compact reader progress bar */
+.reader-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ui-text-muted) 28%, transparent);
+  outline: none;
+}
+
+.reader-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--ui-accent);
+  cursor: pointer;
+}
+
+.reader-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--ui-accent);
+  cursor: pointer;
+}

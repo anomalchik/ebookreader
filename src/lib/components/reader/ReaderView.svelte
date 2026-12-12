@@ -241,13 +241,17 @@
       if (!viewportEl || !contentEl) return;
 
       const rect = viewportEl.getBoundingClientRect();
+      const computed = getComputedStyle(viewportEl);
+      const padTop = parseFloat(computed.paddingTop) || 0;
+      const padBottom = parseFloat(computed.paddingBottom) || 0;
+      const availableHeight = rect.height - padTop - padBottom;
       const horizontalMargin = settingsStore.state.marginX;
       const verticalMargin = settingsStore.state.marginY;
       const innerWidth = Math.max(
         220,
         Math.min(MAX_READABLE_WIDTH, rect.width - horizontalMargin * 2),
       );
-      const innerHeight = Math.max(240, rect.height - verticalMargin * 2);
+      const innerHeight = Math.max(200, availableHeight - verticalMargin * 2);
 
       pageWidth = Math.floor(innerWidth);
       pageHeight = Math.floor(innerHeight);
@@ -1008,7 +1012,7 @@
         ontouchstart={handleTouchStart}
         ontouchend={handleTouchEnd}
         onwheel={handleWheel}
-        class="relative flex flex-1 items-center justify-center overflow-hidden pt-2 pb-6"
+        class="relative flex flex-1 items-center justify-center overflow-hidden pt-2 pb-12"
       >
         <!-- Desktop subtle edge hover controls -->
         {#if canPrev}
@@ -1132,7 +1136,6 @@
       currentPage={metrics.currentPage}
       totalPages={metrics.totalPages}
       globalRatio={metrics.globalRatio}
-      chapterTitle={chapter.title}
       {toolbarVisible}
       {canPrev}
       {canNext}
