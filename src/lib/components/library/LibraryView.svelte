@@ -250,20 +250,22 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold tracking-tight">{t('library.title')}</h1>
 
-    <button
-      type="button"
-      onclick={triggerFilePicker}
-      disabled={importing}
-      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)] disabled:opacity-60"
-    >
-      {#if importing}
-        <Icon name="loader" class="h-4 w-4 animate-spin" />
-        <span>{t('library.importing')}</span>
-      {:else}
-        <Icon name="folder-open" class="h-4 w-4" />
-        <span>{t('library.openFile')}</span>
-      {/if}
-    </button>
+    {#if books.length > 0}
+      <button
+        type="button"
+        onclick={triggerFilePicker}
+        disabled={importing}
+        class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)] disabled:opacity-60"
+      >
+        {#if importing}
+          <Icon name="loader" class="h-4 w-4 animate-spin" />
+          <span>{t('library.importing')}</span>
+        {:else}
+          <Icon name="folder-open" class="h-4 w-4" />
+          <span>{t('library.openFile')}</span>
+        {/if}
+      </button>
+    {/if}
   </div>
 
   <!-- Notification Banner -->
@@ -363,10 +365,16 @@
         <button
           type="button"
           onclick={triggerFilePicker}
-          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-6 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] transition hover:bg-[var(--ui-accent-hover)]"
+          disabled={importing}
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-6 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] transition hover:bg-[var(--ui-accent-hover)] disabled:opacity-60"
         >
-          <Icon name="folder-open" class="h-4 w-4" />
-          <span>{t('library.openFile')}</span>
+          {#if importing}
+            <Icon name="loader" class="h-4 w-4 animate-spin" />
+            <span>{t('library.importing')}</span>
+          {:else}
+            <Icon name="folder-open" class="h-4 w-4" />
+            <span>{t('library.openFile')}</span>
+          {/if}
         </button>
       </div>
       <p class="mt-4 text-xs text-[var(--ui-text-muted)]">

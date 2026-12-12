@@ -214,17 +214,19 @@
     <!-- Saved Catalogs List -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold tracking-tight">{t('opds.title')}</h1>
-      <button
-        type="button"
-        onclick={() => {
-          editingCatalog = null;
-          dialogOpen = true;
-        }}
-        class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)]"
-      >
-        <Icon name="plus" class="h-4 w-4" />
-        <span>{t('opds.addCatalog')}</span>
-      </button>
+      {#if catalogs.length > 0}
+        <button
+          type="button"
+          onclick={() => {
+            editingCatalog = null;
+            dialogOpen = true;
+          }}
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)]"
+        >
+          <Icon name="plus" class="h-4 w-4" />
+          <span>{t('opds.addCatalog')}</span>
+        </button>
+      {/if}
     </div>
 
     {#if loadingCatalogs}
