@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '$lib/components/ui/Icon.svelte';
+  import ThemePicker from '$lib/components/ui/ThemePicker.svelte';
   import { getLocale, setLocale, t } from '$lib/i18n/index.svelte';
-  import { settingsStore } from '$lib/storage/settingsStore.svelte';
 
   interface Props {
     open: boolean;
@@ -20,19 +20,19 @@
 <svelte:window onkeydown={handleKeyDown} />
 
 {#if open}
-  <div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+  <div class="fixed inset-0 z-50 flex items-end justify-end md:items-stretch">
     <button
       type="button"
       aria-label={t('pwa.close')}
       onclick={onClose}
-      class="fixed inset-0 bg-black/50"
+      class="fixed inset-0 bg-black/45"
     ></button>
 
     <div
       role="dialog"
       aria-modal="true"
       aria-label={t('nav.settings')}
-      class="safe-bottom relative z-10 w-full rounded-t-3xl border-t border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)] shadow-2xl sm:max-w-sm sm:rounded-2xl sm:border"
+      class="safe-bottom relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)] shadow-2xl md:max-h-dvh md:w-96 md:rounded-none md:border-t-0 md:border-l"
     >
       <div class="flex items-center justify-between border-b border-[var(--ui-border)] px-5 py-4">
         <div class="flex items-center gap-2">
@@ -49,37 +49,9 @@
         </button>
       </div>
 
-      <div class="space-y-5 p-5">
-        <!-- UI Theme (Light / Dark) -->
-        <div class="space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--ui-text-muted)]">
-            {t('theme.title')}
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick={() => settingsStore.update('uiTheme', 'light')}
-              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {settingsStore
-                .state.uiTheme === 'light'
-                ? 'border-[var(--ui-accent)] bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
-                : 'border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)]'}"
-            >
-              <Icon name="sun" class="h-4 w-4" />
-              <span>{t('theme.uiLight')}</span>
-            </button>
-            <button
-              type="button"
-              onclick={() => settingsStore.update('uiTheme', 'dark')}
-              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {settingsStore
-                .state.uiTheme === 'dark'
-                ? 'border-[var(--ui-accent)] bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
-                : 'border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)]'}"
-            >
-              <Icon name="moon" class="h-4 w-4" />
-              <span>{t('theme.uiDark')}</span>
-            </button>
-          </div>
-        </div>
+      <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <!-- Unified 7-Theme Picker -->
+        <ThemePicker />
 
         <!-- Interface Language (RU / EN) -->
         <div class="space-y-2">

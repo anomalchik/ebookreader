@@ -1,11 +1,10 @@
 @import "tailwindcss";
 
 /* ===========================
-   UI Themes (Light & Dark)
-   Standard Blue Accent
+   Unified App & Reader Themes (7 themes)
    =========================== */
 :root,
-[data-ui-theme="light"] {
+[data-theme="light"] {
   color-scheme: light;
   --ui-accent: #2563eb;
   --ui-on-accent: #ffffff;
@@ -19,9 +18,19 @@
   --ui-text-muted: #5a6475;
   --ui-danger: #dc2626;
   --ui-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+
+  --page-bg: #ffffff;
+  --page-text: #14171f;
+  --page-muted: #5a6475;
+  --page-accent: #2563eb;
+  --page-on-accent: #ffffff;
+  --page-selection: rgba(37, 99, 235, 0.18);
+  --page-chrome-bg: #ffffff;
+  --page-chrome-surface: #f1f4f9;
+  --page-chrome-border: #e2e6ee;
 }
 
-[data-ui-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --ui-accent: #60a5fa;
   --ui-on-accent: #0f172a;
@@ -35,90 +44,143 @@
   --ui-text-muted: #9a9aa6;
   --ui-danger: #f87171;
   --ui-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+  --page-bg: #121214;
+  --page-text: #e6e6ec;
+  --page-muted: #9a9aa6;
+  --page-accent: #60a5fa;
+  --page-on-accent: #0f172a;
+  --page-selection: rgba(96, 165, 250, 0.24);
+  --page-chrome-bg: #1b1b1f;
+  --page-chrome-surface: #25252b;
+  --page-chrome-border: #2e2e36;
 }
 
-/* ===========================
-   Book Page Themes (6 themes)
-   =========================== */
-[data-page-theme="follow-ui"] {
-  --page-bg: var(--ui-surface);
-  --page-text: var(--ui-text);
-  --page-muted: var(--ui-text-muted);
-  --page-accent: var(--ui-accent);
-  --page-on-accent: var(--ui-on-accent);
-  --page-selection: var(--ui-accent-soft);
-  --page-chrome-bg: var(--ui-surface);
-  --page-chrome-surface: var(--ui-surface-elevated);
-  --page-chrome-border: var(--ui-border);
-}
+[data-theme="sepia"] {
+  color-scheme: light;
+  --ui-accent: #9a5b13;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #7c470d;
+  --ui-accent-soft: rgba(154, 91, 19, 0.14);
+  --ui-bg: #f4ecd8;
+  --ui-surface: #ede2c8;
+  --ui-surface-elevated: #e3d5b5;
+  --ui-border: #d5c39e;
+  --ui-text: #433422;
+  --ui-text-muted: #7d6446;
+  --ui-danger: #b91c1c;
+  --ui-shadow: 0 4px 20px rgba(67, 52, 34, 0.1);
 
-[data-ui-theme="dark"] [data-page-theme="follow-ui"] {
-  --page-bg: var(--ui-bg);
-  --page-text: var(--ui-text);
-  --page-muted: var(--ui-text-muted);
-  --page-accent: var(--ui-accent);
-  --page-on-accent: var(--ui-on-accent);
-  --page-selection: var(--ui-accent-soft);
-  --page-chrome-bg: var(--ui-surface);
-  --page-chrome-surface: var(--ui-surface-elevated);
-  --page-chrome-border: var(--ui-border);
-}
-
-[data-page-theme="sepia"] {
   --page-bg: #f4ecd8;
   --page-text: #433422;
-  --page-muted: #8c7250;
+  --page-muted: #7d6446;
   --page-accent: #9a5b13;
   --page-on-accent: #ffffff;
-  --page-selection: rgba(154, 91, 19, 0.2);
+  --page-selection: rgba(154, 91, 19, 0.18);
   --page-chrome-bg: #ede2c8;
   --page-chrome-surface: #e3d5b5;
   --page-chrome-border: #d5c39e;
 }
 
-[data-page-theme="gray"] {
+[data-theme="gray"] {
+  color-scheme: light;
+  --ui-accent: #374151;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #1f2937;
+  --ui-accent-soft: rgba(55, 65, 81, 0.12);
+  --ui-bg: #e5e7eb;
+  --ui-surface: #dcdfe5;
+  --ui-surface-elevated: #cfd4dc;
+  --ui-border: #bfc6d0;
+  --ui-text: #1f2937;
+  --ui-text-muted: #5b6472;
+  --ui-danger: #dc2626;
+  --ui-shadow: 0 4px 20px rgba(31, 41, 55, 0.08);
+
   --page-bg: #e5e7eb;
   --page-text: #1f2937;
-  --page-muted: #6b7280;
+  --page-muted: #5b6472;
   --page-accent: #374151;
   --page-on-accent: #ffffff;
-  --page-selection: rgba(55, 65, 81, 0.2);
+  --page-selection: rgba(55, 65, 81, 0.18);
   --page-chrome-bg: #dcdfe5;
   --page-chrome-surface: #cfd4dc;
   --page-chrome-border: #bfc6d0;
 }
 
-[data-page-theme="grass"] {
+[data-theme="grass"] {
+  color-scheme: light;
+  --ui-accent: #2d6a3e;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #21522f;
+  --ui-accent-soft: rgba(45, 106, 62, 0.14);
+  --ui-bg: #e8f3e8;
+  --ui-surface: #dcecd9;
+  --ui-surface-elevated: #cce2c9;
+  --ui-border: #b8d3b5;
+  --ui-text: #1e3323;
+  --ui-text-muted: #4a6e52;
+  --ui-danger: #b91c1c;
+  --ui-shadow: 0 4px 20px rgba(30, 51, 35, 0.08);
+
   --page-bg: #e8f3e8;
   --page-text: #1e3323;
-  --page-muted: #52795a;
+  --page-muted: #4a6e52;
   --page-accent: #2d6a3e;
   --page-on-accent: #ffffff;
-  --page-selection: rgba(45, 106, 62, 0.2);
+  --page-selection: rgba(45, 106, 62, 0.18);
   --page-chrome-bg: #dcecd9;
   --page-chrome-surface: #cce2c9;
   --page-chrome-border: #b8d3b5;
 }
 
-[data-page-theme="cherry"] {
+[data-theme="cherry"] {
+  color-scheme: light;
+  --ui-accent: #9f2c52;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #7f2040;
+  --ui-accent-soft: rgba(159, 44, 82, 0.13);
+  --ui-bg: #f9ebef;
+  --ui-surface: #f3dfe5;
+  --ui-surface-elevated: #ead0d8;
+  --ui-border: #dcbbc6;
+  --ui-text: #3d222b;
+  --ui-text-muted: #845162;
+  --ui-danger: #be123c;
+  --ui-shadow: 0 4px 20px rgba(61, 34, 43, 0.08);
+
   --page-bg: #f9ebef;
   --page-text: #3d222b;
-  --page-muted: #915b6c;
+  --page-muted: #845162;
   --page-accent: #9f2c52;
   --page-on-accent: #ffffff;
-  --page-selection: rgba(159, 44, 82, 0.2);
+  --page-selection: rgba(159, 44, 82, 0.18);
   --page-chrome-bg: #f3dfe5;
   --page-chrome-surface: #ead0d8;
   --page-chrome-border: #dcbbc6;
 }
 
-[data-page-theme="sky"] {
+[data-theme="sky"] {
+  color-scheme: light;
+  --ui-accent: #1d5f96;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #154a76;
+  --ui-accent-soft: rgba(29, 95, 150, 0.14);
+  --ui-bg: #e8f2fa;
+  --ui-surface: #dceaf6;
+  --ui-surface-elevated: #cce0f1;
+  --ui-border: #b5cfe6;
+  --ui-text: #1c2e3f;
+  --ui-text-muted: #486a88;
+  --ui-danger: #dc2626;
+  --ui-shadow: 0 4px 20px rgba(28, 46, 63, 0.08);
+
   --page-bg: #e8f2fa;
   --page-text: #1c2e3f;
-  --page-muted: #4f7291;
+  --page-muted: #486a88;
   --page-accent: #1d5f96;
   --page-on-accent: #ffffff;
-  --page-selection: rgba(29, 95, 150, 0.2);
+  --page-selection: rgba(29, 95, 150, 0.18);
   --page-chrome-bg: #dceaf6;
   --page-chrome-surface: #cce0f1;
   --page-chrome-border: #b5cfe6;

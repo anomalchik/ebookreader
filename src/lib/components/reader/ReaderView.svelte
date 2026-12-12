@@ -29,9 +29,7 @@
     updateBookmarkNote,
   } from '$lib/storage/progressRepository';
   import {
-    applyUiThemeToDocument,
-    getPageThemeBarColor,
-    setSystemBarsColor,
+    applyThemeToDocument,
     settingsStore,
     type FontFamily,
   } from '$lib/storage/settingsStore.svelte';
@@ -248,12 +246,7 @@
   }
 
   function syncThemeColorMeta() {
-    const { color, isDark } = getPageThemeBarColor(
-      settingsStore.state.pageTheme,
-      settingsStore.state.uiTheme,
-      toolbarVisible,
-    );
-    setSystemBarsColor(color, isDark);
+    applyThemeToDocument(settingsStore.state.theme, toolbarVisible ? 'chrome' : 'page');
   }
 
   async function measureAndRestore(
@@ -861,12 +854,7 @@
 
   // Sync system status bar & navbar color immediately on theme/toolbar change
   $effect(() => {
-    const { color, isDark } = getPageThemeBarColor(
-      settingsStore.state.pageTheme,
-      settingsStore.state.uiTheme,
-      toolbarVisible,
-    );
-    setSystemBarsColor(color, isDark);
+    applyThemeToDocument(settingsStore.state.theme, toolbarVisible ? 'chrome' : 'page');
   });
 
   // Sync Screen Wake Lock with setting
@@ -911,7 +899,7 @@
       wakeLockCtrl = null;
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onPageHide);
-      applyUiThemeToDocument(settingsStore.state.uiTheme);
+      applyThemeToDocument(settingsStore.state.theme, 'chrome');
     };
   });
 </script>
@@ -925,7 +913,6 @@
 </svelte:head>
 
 <div
-  data-page-theme={settingsStore.state.pageTheme}
   class="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-[var(--page-bg)] text-[var(--page-text)] select-text"
 >
   <!-- Top Reader Toolbar -->

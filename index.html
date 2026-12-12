@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-ui-theme="light">
+<html lang="ru" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -21,11 +21,24 @@
     <script>
       (function () {
         try {
+          var BAR_COLORS = {
+            light: '#ffffff',
+            dark: '#1b1b1f',
+            sepia: '#ede2c8',
+            gray: '#dcdfe5',
+            grass: '#dcecd9',
+            cherry: '#f3dfe5',
+            sky: '#dceaf6'
+          };
           var raw = localStorage.getItem('ebookreader:settings');
           var theme = 'light';
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && (parsed.uiTheme === 'dark' || parsed.uiTheme === 'light')) {
+            if (parsed && parsed.theme && BAR_COLORS[parsed.theme]) {
+              theme = parsed.theme;
+            } else if (parsed && parsed.pageTheme && BAR_COLORS[parsed.pageTheme]) {
+              theme = parsed.pageTheme;
+            } else if (parsed && (parsed.uiTheme === 'dark' || parsed.uiTheme === 'light')) {
               theme = parsed.uiTheme;
             }
           } else if (
@@ -34,8 +47,9 @@
           ) {
             theme = 'dark';
           }
-          var barColor = theme === 'dark' ? '#1b1b1f' : '#ffffff';
-          document.documentElement.dataset.uiTheme = theme;
+          var barColor = BAR_COLORS[theme] || '#ffffff';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
           document.documentElement.style.backgroundColor = barColor;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {

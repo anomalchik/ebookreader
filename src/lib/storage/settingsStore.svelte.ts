@@ -1,12 +1,10 @@
-export type UiTheme = 'light' | 'dark';
-export type PageTheme = 'follow-ui' | 'sepia' | 'gray' | 'grass' | 'cherry' | 'sky';
+export type AppTheme = 'light' | 'dark' | 'sepia' | 'gray' | 'grass' | 'cherry' | 'sky';
 export type ReadingMode = 'paginated' | 'scroll';
 export type FontFamily = 'serif' | 'sans' | 'mono';
 export type TextAlign = 'justify' | 'left';
 
 export interface ReaderSettings {
-  uiTheme: UiTheme;
-  pageTheme: PageTheme;
+  theme: AppTheme;
   readingMode: ReadingMode;
   fontFamily: FontFamily;
   fontSize: number;
@@ -22,8 +20,9 @@ export interface ReaderSettings {
 
 export const SETTINGS_STORAGE_KEY = 'ebookreader:settings';
 
-export const PAGE_THEMES: readonly PageTheme[] = [
-  'follow-ui',
+export const APP_THEMES: readonly AppTheme[] = [
+  'light',
+  'dark',
   'sepia',
   'gray',
   'grass',
@@ -32,8 +31,7 @@ export const PAGE_THEMES: readonly PageTheme[] = [
 ] as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
-  uiTheme: 'light',
-  pageTheme: 'follow-ui',
+  theme: 'light',
   readingMode: 'paginated',
   fontFamily: 'serif',
   fontSize: 18,
@@ -47,7 +45,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   wakeLock: false,
 };
 
-function detectPreferredUiTheme(): UiTheme {
+function detectPreferredTheme(): AppTheme {
   if (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -69,11 +67,15 @@ export function getDefaultFontSize(viewportWidth?: number, isCoarsePointer?: boo
   return width < 768 || coarse ? 16 : 18;
 }
 
+function isAppTheme(value: unknown): value is AppTheme {
+  return typeof value === 'string' && APP_THEMES.includes(value as AppTheme);
+}
+
 export function loadSettings(): ReaderSettings {
   const fallback: ReaderSettings = {
     ...DEFAULT_SETTINGS,
     fontSize: getDefaultFontSize(),
-    uiTheme: detectPreferredUiTheme(),
+    theme: detectPreferredTheme(),
   };
 
   if (typeof localStorage === 'undefined') {
@@ -83,15 +85,25 @@ export function loadSettings(): ReaderSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<ReaderSettings>;
+    const parsed = JSON.parse(raw) as Partial<ReaderSettings> & {
+      uiTheme?: string;
+      pageTheme?: string;
+    };
+
+    // Migrate legacy { uiTheme, pageTheme } format cleanly
+    let resolvedTheme: AppTheme = fallback.theme;
+    if (isAppTheme(parsed.theme)) {
+      resolvedTheme = parsed.theme;
+    } else if (isAppTheme(parsed.pageTheme)) {
+      resolvedTheme = parsed.pageTheme;
+    } else if (isAppTheme(parsed.uiTheme)) {
+      resolvedTheme = parsed.uiTheme;
+    }
+
     return {
       ...fallback,
       ...parsed,
-      uiTheme: parsed.uiTheme === 'dark' || parsed.uiTheme === 'light' ? parsed.uiTheme : fallback.uiTheme,
-      pageTheme:
-        parsed.pageTheme && PAGE_THEMES.includes(parsed.pageTheme)
-          ? parsed.pageTheme
-          : fallback.pageTheme,
+      theme: resolvedTheme,
       readingMode:
         parsed.readingMode === 'paginated' || parsed.readingMode === 'scroll'
           ? parsed.readingMode
@@ -112,29 +124,26 @@ export function loadSettings(): ReaderSettings {
   }
 }
 
-export function getPageThemeBarColor(
-  pageTheme: PageTheme,
-  uiTheme: UiTheme,
-  toolbarVisible: boolean,
+export function getThemeBarColor(
+  theme: AppTheme,
+  surface: 'chrome' | 'page' = 'chrome',
 ): { color: string; isDark: boolean } {
-  if (pageTheme === 'follow-ui') {
-    if (uiTheme === 'dark') {
-      return { color: toolbarVisible ? '#1b1b1f' : '#121214', isDark: true };
-    }
-    return { color: '#ffffff', isDark: false };
-  }
-
-  switch (pageTheme) {
+  switch (theme) {
+    case 'dark':
+      return { color: surface === 'chrome' ? '#1b1b1f' : '#121214', isDark: true };
     case 'sepia':
-      return { color: toolbarVisible ? '#ede2c8' : '#f4ecd8', isDark: false };
+      return { color: surface === 'chrome' ? '#ede2c8' : '#f4ecd8', isDark: false };
     case 'gray':
-      return { color: toolbarVisible ? '#dcdfe5' : '#e5e7eb', isDark: false };
+      return { color: surface === 'chrome' ? '#dcdfe5' : '#e5e7eb', isDark: false };
     case 'grass':
-      return { color: toolbarVisible ? '#dcecd9' : '#e8f3e8', isDark: false };
+      return { color: surface === 'chrome' ? '#dcecd9' : '#e8f3e8', isDark: false };
     case 'cherry':
-      return { color: toolbarVisible ? '#f3dfe5' : '#f9ebef', isDark: false };
+      return { color: surface === 'chrome' ? '#f3dfe5' : '#f9ebef', isDark: false };
     case 'sky':
-      return { color: toolbarVisible ? '#dceaf6' : '#e8f2fa', isDark: false };
+      return { color: surface === 'chrome' ? '#dceaf6' : '#e8f2fa', isDark: false };
+    case 'light':
+    default:
+      return { color: '#ffffff', isDark: false };
   }
 }
 
@@ -155,7 +164,6 @@ export function setSystemBarsColor(color: string, isDark = false): void {
     appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
   }
 
-  // Sync root color-scheme and background so mobile navbar & safe-area bars match
   document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   document.documentElement.style.backgroundColor = color;
   if (document.body) {
@@ -163,18 +171,21 @@ export function setSystemBarsColor(color: string, isDark = false): void {
   }
 }
 
-export function applyUiThemeToDocument(theme: UiTheme): void {
+export function applyThemeToDocument(
+  theme: AppTheme,
+  surface: 'chrome' | 'page' = 'chrome',
+): void {
   if (typeof document === 'undefined') return;
-  document.documentElement.dataset.uiTheme = theme;
-  const barColor = theme === 'dark' ? '#1b1b1f' : '#ffffff';
-  setSystemBarsColor(barColor, theme === 'dark');
+  document.documentElement.dataset.theme = theme;
+  const { color, isDark } = getThemeBarColor(theme, surface);
+  setSystemBarsColor(color, isDark);
 }
 
 class SettingsStore {
   state = $state<ReaderSettings>(loadSettings());
 
   constructor() {
-    applyUiThemeToDocument(this.state.uiTheme);
+    applyThemeToDocument(this.state.theme, 'chrome');
   }
 
   private persist(): void {
@@ -188,21 +199,17 @@ class SettingsStore {
 
   update<K extends keyof ReaderSettings>(key: K, value: ReaderSettings[K]): void {
     this.state[key] = value;
-    if (key === 'uiTheme') {
-      applyUiThemeToDocument(value as UiTheme);
+    if (key === 'theme') {
+      applyThemeToDocument(value as AppTheme, 'chrome');
     }
     this.persist();
-  }
-
-  toggleUiTheme(): void {
-    this.update('uiTheme', this.state.uiTheme === 'dark' ? 'light' : 'dark');
   }
 
   reset(): void {
     const next: ReaderSettings = {
       ...DEFAULT_SETTINGS,
       fontSize: getDefaultFontSize(),
-      uiTheme: this.state.uiTheme,
+      theme: this.state.theme,
     };
     Object.assign(this.state, next);
     this.persist();

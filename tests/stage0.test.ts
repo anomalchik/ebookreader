@@ -7,10 +7,10 @@ import {
   t,
 } from '$lib/i18n/index.svelte';
 import {
+  APP_THEMES,
   DEFAULT_SETTINGS,
-  PAGE_THEMES,
   SETTINGS_STORAGE_KEY,
-  applyUiThemeToDocument,
+  applyThemeToDocument,
   getDefaultFontSize,
   loadSettings,
   settingsStore,
@@ -35,17 +35,17 @@ describe('i18n (RU + EN + System Locale Detection)', () => {
     setLocale('ru', false);
     expect(getLocale()).toBe('ru');
     expect(t('app.name')).toBe('EbookReader');
-    expect(t('pageTheme.grass')).toBe('Трава');
-    expect(t('pageTheme.cherry')).toBe('Вишня');
-    expect(t('pageTheme.sky')).toBe('Легкий голубой');
+    expect(t('theme.grass')).toBe('Трава');
+    expect(t('theme.cherry')).toBe('Вишня');
+    expect(t('theme.sky')).toBe('Легкий голубой');
     expect(t('reader.pageOf', { current: 5, total: 120 })).toBe('Страница 5 из 120');
 
     setLocale('en', false);
     expect(getLocale()).toBe('en');
     expect(t('app.name')).toBe('EbookReader');
-    expect(t('pageTheme.grass')).toBe('Grass');
-    expect(t('pageTheme.cherry')).toBe('Cherry');
-    expect(t('pageTheme.sky')).toBe('Light blue');
+    expect(t('theme.grass')).toBe('Grass');
+    expect(t('theme.cherry')).toBe('Cherry');
+    expect(t('theme.sky')).toBe('Light blue');
     expect(t('reader.pageOf', { current: 5, total: 120 })).toBe('Page 5 of 120');
   });
 
@@ -54,14 +54,14 @@ describe('i18n (RU + EN + System Locale Detection)', () => {
   });
 });
 
-describe('settingsStore', () => {
+describe('settingsStore (Unified 7-Theme System)', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.dataset.uiTheme = 'light';
+    document.documentElement.dataset.theme = 'light';
   });
 
-  it('contains all 6 required page themes', () => {
-    expect(PAGE_THEMES).toEqual(['follow-ui', 'sepia', 'gray', 'grass', 'cherry', 'sky']);
+  it('contains all 7 unified app & page themes', () => {
+    expect(APP_THEMES).toEqual(['light', 'dark', 'sepia', 'gray', 'grass', 'cherry', 'sky']);
   });
 
   it('uses 16px default font size on mobile and 18px on desktop', () => {
@@ -73,7 +73,7 @@ describe('settingsStore', () => {
 
   it('loads default settings when storage is empty or corrupted', () => {
     expect(loadSettings()).toMatchObject({
-      pageTheme: DEFAULT_SETTINGS.pageTheme,
+      theme: DEFAULT_SETTINGS.theme,
       readingMode: DEFAULT_SETTINGS.readingMode,
       hyphenation: true,
     });
@@ -82,27 +82,36 @@ describe('settingsStore', () => {
     expect(loadSettings().fontSize).toBe(DEFAULT_SETTINGS.fontSize);
   });
 
-  it('validates stored theme values against allowed enums', () => {
+  it('migrates legacy uiTheme/pageTheme settings cleanly and validates unknown values', () => {
     localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ uiTheme: 'dark', pageTheme: 'unknown-theme', fontSize: 22 }),
+      JSON.stringify({ uiTheme: 'dark', pageTheme: 'sepia', fontSize: 22 }),
     );
-    const loaded = loadSettings();
-    expect(loaded.uiTheme).toBe('dark');
-    expect(loaded.pageTheme).toBe('follow-ui');
-    expect(loaded.fontSize).toBe(22);
+    expect(loadSettings()).toMatchObject({ theme: 'sepia', fontSize: 22 });
+
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ uiTheme: 'dark', pageTheme: 'follow-ui' }),
+    );
+    expect(loadSettings().theme).toBe('dark');
+
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ theme: 'nonexistent-theme' }),
+    );
+    expect(loadSettings().theme).toBe('light');
   });
 
-  it('updates theme attribute on document and persists changes', () => {
-    settingsStore.update('uiTheme', 'dark');
-    expect(document.documentElement.dataset.uiTheme).toBe('dark');
+  it('updates data-theme attribute on document and persists changes', () => {
+    settingsStore.update('theme', 'dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
 
-    settingsStore.update('pageTheme', 'sepia');
+    settingsStore.update('theme', 'grass');
+    expect(document.documentElement.dataset.theme).toBe('grass');
     const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
-    expect(saved.uiTheme).toBe('dark');
-    expect(saved.pageTheme).toBe('sepia');
+    expect(saved.theme).toBe('grass');
 
-    applyUiThemeToDocument('light');
-    expect(document.documentElement.dataset.uiTheme).toBe('light');
+    applyThemeToDocument('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 });
