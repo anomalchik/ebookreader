@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import LibraryView from '$lib/components/library/LibraryView.svelte';
   import PwaUpdateBanner from '$lib/components/PwaUpdateBanner.svelte';
+  import SettingsDialog from '$lib/components/SettingsDialog.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { getLocale, t, toggleLocale } from '$lib/i18n/index.svelte';
-  import { settingsStore } from '$lib/storage/settingsStore.svelte';
+  import { t } from '$lib/i18n/index.svelte';
 
   type RouteState =
     | { name: 'library' }
@@ -23,6 +23,7 @@
   }
 
   let route = $state<RouteState>(parseRoute());
+  let settingsOpen = $state(false);
   let pushedReaderFromApp = false;
 
   const loadReader = () => import('$lib/components/reader/ReaderView.svelte');
@@ -142,37 +143,16 @@
           </button>
         </nav>
 
-        <!-- Language + UI Theme Controls -->
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick={toggleLocale}
-            aria-label={t('lang.switch')}
-            title={t('lang.switch')}
-            class="flex h-10 items-center gap-1.5 rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] px-3 text-xs font-semibold uppercase text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
-          >
-            <Icon name="languages" class="h-4 w-4 text-[var(--ui-text-muted)]" />
-            <span>{getLocale()}</span>
-          </button>
-
-          <button
-            type="button"
-            onclick={() => settingsStore.toggleUiTheme()}
-            aria-label={settingsStore.state.uiTheme === 'dark'
-              ? t('theme.toggleToLight')
-              : t('theme.toggleToDark')}
-            title={settingsStore.state.uiTheme === 'dark'
-              ? t('theme.toggleToLight')
-              : t('theme.toggleToDark')}
-            class="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
-          >
-            {#if settingsStore.state.uiTheme === 'dark'}
-              <Icon name="sun" class="h-5 w-5" />
-            {:else}
-              <Icon name="moon" class="h-5 w-5" />
-            {/if}
-          </button>
-        </div>
+        <!-- Settings Button -->
+        <button
+          type="button"
+          onclick={() => (settingsOpen = true)}
+          aria-label={t('nav.settings')}
+          title={t('nav.settings')}
+          class="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
+        >
+          <Icon name="cog" class="h-5 w-5" />
+        </button>
       </div>
     </header>
 
@@ -224,5 +204,7 @@
     </nav>
   </div>
 {/if}
+
+<SettingsDialog open={settingsOpen} onClose={() => (settingsOpen = false)} />
 
 <PwaUpdateBanner />

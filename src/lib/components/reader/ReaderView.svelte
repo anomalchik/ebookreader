@@ -1010,22 +1010,6 @@
             </svg>
           </button>
 
-          <!-- UI Light/Dark Toggle -->
-          <button
-            type="button"
-            onclick={() => settingsStore.toggleUiTheme()}
-            aria-label={settingsStore.state.uiTheme === 'dark'
-              ? t('theme.toggleToLight')
-              : t('theme.toggleToDark')}
-            class="hidden h-10 w-10 items-center justify-center rounded-xl text-[var(--page-text)] transition hover:bg-[var(--page-chrome-surface)] sm:flex"
-          >
-            {#if settingsStore.state.uiTheme === 'dark'}
-              <Icon name="sun" class="h-5 w-5" />
-            {:else}
-              <Icon name="moon" class="h-5 w-5" />
-            {/if}
-          </button>
-
           <!-- Appearance / Typography Settings -->
           <button
             type="button"

@@ -67,6 +67,37 @@
 
       <!-- Scrollable Settings Body -->
       <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <!-- UI Theme (Light / Dark) -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--page-muted)]">
+            {t('theme.title')}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick={() => settingsStore.update('uiTheme', 'light')}
+              class="flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {settingsStore
+                .state.uiTheme === 'light'
+                ? 'border-[var(--page-accent)] bg-[var(--page-selection)] text-[var(--page-accent)]'
+                : 'border-[var(--page-chrome-border)] bg-[var(--page-chrome-surface)] text-[var(--page-text)]'}"
+            >
+              <Icon name="sun" class="h-4 w-4" />
+              <span>{t('theme.uiLight')}</span>
+            </button>
+            <button
+              type="button"
+              onclick={() => settingsStore.update('uiTheme', 'dark')}
+              class="flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {settingsStore
+                .state.uiTheme === 'dark'
+                ? 'border-[var(--page-accent)] bg-[var(--page-selection)] text-[var(--page-accent)]'
+                : 'border-[var(--page-chrome-border)] bg-[var(--page-chrome-surface)] text-[var(--page-text)]'}"
+            >
+              <Icon name="moon" class="h-4 w-4" />
+              <span>{t('theme.uiDark')}</span>
+            </button>
+          </div>
+        </div>
+
         <!-- 6 Page Themes -->
         <div class="space-y-2.5">
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--page-muted)]">
