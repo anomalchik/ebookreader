@@ -69,7 +69,7 @@
 {:else}
   <!-- Compact Single-Row Interactive Bottom Toolbar -->
   <footer
-    class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)]/95 text-[var(--ui-text)] backdrop-blur"
+    class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)]"
   >
     <div class="mx-auto max-w-3xl px-3 py-1.5 sm:px-4">
       <div class="flex items-center gap-2 sm:gap-2.5">

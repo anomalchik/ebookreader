@@ -430,7 +430,7 @@
 <!-- Drag & Drop Fullscreen Overlay -->
 {#if isDragging}
   <div
-    class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6 backdrop-blur-xs"
+    class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6"
   >
     <div
       class="flex max-w-md flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-[var(--ui-accent)] bg-[var(--ui-surface)] px-8 py-10 text-center shadow-2xl"

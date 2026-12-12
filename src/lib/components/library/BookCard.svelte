@@ -93,14 +93,14 @@
 
       <!-- Format Badge -->
       <span
-        class="absolute top-2.5 left-2.5 rounded-md bg-black/65 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs"
+        class="absolute top-2.5 left-2.5 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white"
       >
         {book.format}
       </span>
 
       <!-- Progress Badge -->
       <span
-        class="absolute right-2.5 bottom-2.5 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs"
+        class="absolute right-2.5 bottom-2.5 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white"
       >
         {progressLabel}
       </span>

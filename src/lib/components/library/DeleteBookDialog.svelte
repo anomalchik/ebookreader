@@ -25,7 +25,7 @@
       type="button"
       aria-label={t('library.cancel')}
       onclick={onCancel}
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs"
+      class="fixed inset-0 bg-black/50"
     ></button>
 
     <div

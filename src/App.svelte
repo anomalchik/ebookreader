@@ -65,7 +65,7 @@
   <div class="flex min-h-dvh flex-col bg-[var(--ui-bg)] text-[var(--ui-text)]">
     <!-- Desktop / Mobile Top Header -->
     <header
-      class="safe-top sticky top-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-surface)]/95 backdrop-blur"
+      class="safe-top sticky top-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-surface)]"
     >
       <div class="safe-x mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
         <button
@@ -165,7 +165,7 @@
     <!-- Mobile Bottom Navigation -->
     <nav
       aria-label={t('nav.mobileAria')}
-      class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)]/95 backdrop-blur md:hidden"
+      class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)] md:hidden"
     >
       <div class="grid h-12 grid-cols-2 px-3 py-1.5 gap-2">
         <button

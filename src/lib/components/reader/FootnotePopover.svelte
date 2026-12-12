@@ -16,7 +16,7 @@
       type="button"
       aria-label={t('pwa.close')}
       onclick={onClose}
-      class="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+      class="fixed inset-0 bg-black/40"
     ></button>
 
     <div

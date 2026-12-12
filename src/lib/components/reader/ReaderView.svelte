@@ -66,6 +66,7 @@
   let bookmarks = $state<BookmarkRecord[]>([]);
 
   let viewportEl: HTMLDivElement | undefined = $state();
+  let pageFrameEl: HTMLDivElement | undefined = $state();
   let contentEl: HTMLElement | undefined = $state();
   let scrollEl: HTMLDivElement | undefined = $state();
 
@@ -178,6 +179,13 @@
     }, 2200);
   }
 
+  // Apply horizontal page offset via native scrollLeft — ZERO style mutation on <article>
+  function applyPaginatedOffset(pageIdx: number) {
+    if (pageFrameEl) {
+      pageFrameEl.scrollLeft = pageIdx * stride;
+    }
+  }
+
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
   function scheduleSaveProgress(immediate = false) {
@@ -270,7 +278,7 @@
 
       if (!contentEl) return;
       const currentStride = pageWidth + COLUMN_GAP;
-      const rawScrollWidth = contentEl.scrollWidth;
+      const rawScrollWidth = Math.max(contentEl.scrollWidth, pageFrameEl?.scrollWidth ?? 0);
       const computedPages = Math.max(
         1,
         Math.round((rawScrollWidth + COLUMN_GAP) / Math.max(1, currentStride)),
@@ -305,6 +313,7 @@
       }
 
       chapterPageIndex = Math.min(Math.max(0, nextPage), computedPages - 1);
+      applyPaginatedOffset(chapterPageIndex);
 
       if (contentEl) {
         pageBlockMap = buildPageBlockMap(contentEl, currentStride, pageWidth, computedPages);
@@ -367,6 +376,7 @@
     if (!book || chapterIdx < 0 || chapterIdx >= book.chapters.length) return;
     currentChapterIndex = chapterIdx;
     chapterPageIndex = 0;
+    if (pageFrameEl) pageFrameEl.scrollLeft = 0;
     const loaded = await book.loadChapter(chapterIdx);
     chapter = loaded;
     await measureAndRestore(opts);
@@ -383,6 +393,7 @@
 
     if (chapterPageIndex < chapterPageCount - 1) {
       chapterPageIndex += 1;
+      applyPaginatedOffset(chapterPageIndex);
       const blockIdx = pageBlockMap.get(chapterPageIndex) ?? currentLocator.blockIndex;
       currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
       updateMetrics();
@@ -403,6 +414,7 @@
 
     if (chapterPageIndex > 0) {
       chapterPageIndex -= 1;
+      applyPaginatedOffset(chapterPageIndex);
       const blockIdx = pageBlockMap.get(chapterPageIndex) ?? 0;
       currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
       updateMetrics();
@@ -505,13 +517,18 @@
     }
   }
 
+  let scrollRafId: number | null = null;
   function handleScroll() {
-    if (!scrollEl || !contentEl || settingsStore.state.readingMode !== 'scroll') return;
-    const maxScroll = Math.max(1, scrollEl.scrollHeight - scrollEl.clientHeight);
-    scrollRatioInChapter = Math.min(1, Math.max(0, scrollEl.scrollTop / maxScroll));
-    currentLocator = findVisibleBlockScroll(contentEl, scrollEl, currentChapterIndex);
-    updateMetrics();
-    scheduleSaveProgress(false);
+    if (scrollRafId !== null) return;
+    scrollRafId = requestAnimationFrame(() => {
+      scrollRafId = null;
+      if (!scrollEl || !contentEl || settingsStore.state.readingMode !== 'scroll') return;
+      const maxScroll = Math.max(1, scrollEl.scrollHeight - scrollEl.clientHeight);
+      scrollRatioInChapter = Math.min(1, Math.max(0, scrollEl.scrollTop / maxScroll));
+      currentLocator = findVisibleBlockScroll(contentEl, scrollEl, currentChapterIndex);
+      updateMetrics();
+      scheduleSaveProgress(false);
+    });
   }
 
   function handleTouchStart(event: TouchEvent) {
@@ -797,7 +814,8 @@
     };
   });
 
-  // Re-paginate ONLY when typography, margins, hyphenation, or reading mode change
+  // Re-paginate ONLY when typography, margins, hyphenation, or reading mode change (debounced for smooth sliders)
+  let repaginateTimer: ReturnType<typeof setTimeout> | null = null;
   $effect(() => {
     const _deps = [
       settingsStore.state.readingMode,
@@ -815,8 +833,12 @@
 
     untrack(() => {
       if (!loading && book && chapter) {
-        const savedLoc = { ...currentLocator };
-        void measureAndRestore({ locator: savedLoc, resetEstimator: true });
+        if (repaginateTimer) clearTimeout(repaginateTimer);
+        repaginateTimer = setTimeout(() => {
+          repaginateTimer = null;
+          const savedLoc = { ...currentLocator };
+          void measureAndRestore({ locator: savedLoc, resetEstimator: true });
+        }, 70);
       }
     });
   });
@@ -884,12 +906,12 @@
 
 <div
   data-page-theme={settingsStore.state.pageTheme}
-  class="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)] transition-colors duration-200 select-text"
+  class="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)] select-text"
 >
   <!-- Top Reader Toolbar -->
   {#if toolbarVisible}
     <header
-      class="safe-top fixed top-0 right-0 left-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-surface)]/95 text-[var(--ui-text)] backdrop-blur"
+      class="safe-top fixed top-0 right-0 left-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)]"
     >
       <div class="mx-auto flex h-14 max-w-4xl items-center justify-between gap-1.5 px-2.5 sm:px-4">
         <div class="flex shrink-0 items-center gap-0.5">
@@ -1048,12 +1070,15 @@
           </button>
         {/if}
 
-        <div class="overflow-hidden" style="width: {pageWidth}px; height: {pageHeight}px;">
+        <div
+          bind:this={pageFrameEl}
+          class="overflow-hidden"
+          style="width: {pageWidth}px; height: {pageHeight}px; contain: strict;"
+        >
           <article
             bind:this={contentEl}
-            class="reader-content h-full will-change-transform"
-            style="{readerInlineStyle} column-width: {pageWidth}px; column-gap: {COLUMN_GAP}px; column-fill: auto; height: {pageHeight}px; transform: translate3d(-{chapterPageIndex *
-              stride}px, 0, 0); transition: transform 110ms ease-out;"
+            class="reader-content h-full"
+            style="{readerInlineStyle} column-width: {pageWidth}px; column-gap: {COLUMN_GAP}px; column-fill: auto; height: {pageHeight}px;"
           >
             {@html renderedHtml}
           </article>
