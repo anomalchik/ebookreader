@@ -12,9 +12,9 @@
   } from '$lib/reader/inputController';
   import {
     BookPageEstimator,
+    buildPageBlockMap,
     extractExcerptAroundBlock,
     findPageIndexForElement,
-    findVisibleBlockPaginated,
     findVisibleBlockScroll,
     type BookPageMetrics,
   } from '$lib/reader/paginationEngine';
@@ -84,10 +84,15 @@
     globalRatio: 0,
   });
 
-  // Touch swipe tracking for mobile pagination
+  // Touch swipe & instant tap tracking for mobile pagination (eliminates 300ms click delay)
   let touchStartX = 0;
   let touchStartY = 0;
-  let touchMoved = false;
+  let touchStartTime = 0;
+  let touchStartTarget: EventTarget | null = null;
+  let lastTouchHandledAt = 0;
+
+  // Cached pageIndex -> first blockIndex map for O(1) zero-reflow page flips
+  let pageBlockMap = new Map<number, number>();
 
   // Desktop mouse wheel pagination cooldown
   let lastWheelFlipAt = 0;
@@ -158,6 +163,10 @@
         bm.locator.chapterIndex === currentLocator.chapterIndex &&
         Math.abs(bm.locator.blockIndex - currentLocator.blockIndex) <= 1,
     ) ?? null,
+  );
+
+  const bookmarkCountLabel = $derived(
+    bookmarks.length > 99 ? '99+' : String(bookmarks.length),
   );
 
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -296,16 +305,11 @@
       }
 
       chapterPageIndex = Math.min(Math.max(0, nextPage), computedPages - 1);
-      await tick();
 
       if (contentEl) {
-        currentLocator = findVisibleBlockPaginated(
-          contentEl,
-          chapterPageIndex,
-          currentStride,
-          pageWidth,
-          currentChapterIndex,
-        );
+        pageBlockMap = buildPageBlockMap(contentEl, currentStride, pageWidth, computedPages);
+        const blockIdx = pageBlockMap.get(chapterPageIndex) ?? 0;
+        currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
       }
       updateMetrics();
       scheduleSaveProgress(false);
@@ -379,16 +383,8 @@
 
     if (chapterPageIndex < chapterPageCount - 1) {
       chapterPageIndex += 1;
-      await tick();
-      if (contentEl) {
-        currentLocator = findVisibleBlockPaginated(
-          contentEl,
-          chapterPageIndex,
-          stride,
-          pageWidth,
-          currentChapterIndex,
-        );
-      }
+      const blockIdx = pageBlockMap.get(chapterPageIndex) ?? currentLocator.blockIndex;
+      currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
       updateMetrics();
       scheduleSaveProgress(false);
     } else if (currentChapterIndex < book.chapters.length - 1) {
@@ -407,16 +403,8 @@
 
     if (chapterPageIndex > 0) {
       chapterPageIndex -= 1;
-      await tick();
-      if (contentEl) {
-        currentLocator = findVisibleBlockPaginated(
-          contentEl,
-          chapterPageIndex,
-          stride,
-          pageWidth,
-          currentChapterIndex,
-        );
-      }
+      const blockIdx = pageBlockMap.get(chapterPageIndex) ?? 0;
+      currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
       updateMetrics();
       scheduleSaveProgress(false);
     } else if (currentChapterIndex > 0) {
@@ -530,24 +518,49 @@
     if (event.touches.length !== 1) return;
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
-    touchMoved = false;
+    touchStartTime = performance.now();
+    touchStartTarget = event.target;
   }
 
   function handleTouchEnd(event: TouchEvent) {
     if (settingsStore.state.readingMode !== 'paginated') return;
     if (event.changedTouches.length !== 1) return;
+
+    const targetEl = touchStartTarget as HTMLElement | null;
+    if (targetEl?.closest('a, button, input')) return;
+
     const selection = window.getSelection();
     if (selection && selection.toString().trim().length > 0) return;
 
     const endX = event.changedTouches[0].clientX;
     const endY = event.changedTouches[0].clientY;
     const swipe = detectHorizontalSwipe(touchStartX, touchStartY, endX, endY);
+
     if (swipe === 'left') {
-      touchMoved = true;
+      lastTouchHandledAt = performance.now();
       void goNextPage();
-    } else if (swipe === 'right') {
-      touchMoved = true;
+      return;
+    }
+    if (swipe === 'right') {
+      lastTouchHandledAt = performance.now();
       void goPrevPage();
+      return;
+    }
+
+    // Instant edge-tap handling directly on touchend (0ms delay, no waiting for synthetic click)
+    const elapsed = performance.now() - touchStartTime;
+    const moved = Math.hypot(endX - touchStartX, endY - touchStartY);
+    if (elapsed < 350 && moved < 14 && viewportEl) {
+      lastTouchHandledAt = performance.now();
+      const rect = viewportEl.getBoundingClientRect();
+      const zone = classifyEdgeTapZone(endX, rect.left, rect.width, 0.28);
+      if (zone === 'prev') {
+        void goPrevPage();
+      } else if (zone === 'next') {
+        void goNextPage();
+      } else {
+        toolbarVisible = !toolbarVisible;
+      }
     }
   }
 
@@ -573,8 +586,8 @@
   }
 
   function handleContentClick(event: MouseEvent) {
-    if (touchMoved) {
-      touchMoved = false;
+    // Skip synthetic click following an already-handled touch tap/swipe
+    if (performance.now() - lastTouchHandledAt < 450) {
       return;
     }
 
@@ -917,22 +930,42 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-0.5">
-          <!-- Bookmarks (Icon + Count) -->
+          <!-- Bookmarks (Count inside Bookmark Icon, 0..99 / 99+) -->
           <button
             type="button"
             onclick={() => (bookmarksOpen = true)}
-            aria-label={t('reader.bookmarks')}
+            aria-label="{t('reader.bookmarks')} ({bookmarkCountLabel})"
             title={t('reader.bookmarks')}
-            class="flex h-10 items-center justify-center gap-1 rounded-xl px-2.5 transition hover:bg-[var(--ui-surface-elevated)] {currentPageBookmark
+            class="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--ui-surface-elevated)] {currentPageBookmark
               ? 'text-[var(--ui-accent)]'
               : 'text-[var(--ui-text)]'}"
           >
-            {#if currentPageBookmark}
-              <Icon name="bookmark-check" class="h-5 w-5" filled={true} />
-            {:else}
-              <Icon name="bookmark" class="h-5 w-5" />
-            {/if}
-            <span class="text-xs font-semibold tabular-nums">{bookmarks.length}</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 28 28"
+              class="h-7 w-7"
+              aria-hidden="true"
+            >
+              <path
+                d="M5.5 3.5h17a2 2 0 0 1 2 2v19.2a.8.8 0 0 1-1.23.67L14 19.6l-9.27 5.77a.8.8 0 0 1-1.23-.67V5.5a2 2 0 0 1 2-2Z"
+                fill={currentPageBookmark ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <text
+                x="14"
+                y="13.8"
+                text-anchor="middle"
+                dominant-baseline="central"
+                font-size={bookmarkCountLabel.length >= 3 ? '7.4' : '9.2'}
+                font-weight="700"
+                font-family="system-ui, -apple-system, sans-serif"
+                fill={currentPageBookmark ? 'var(--ui-on-accent)' : 'currentColor'}
+              >
+                {bookmarkCountLabel}
+              </text>
+            </svg>
           </button>
 
           <!-- UI Light/Dark Toggle -->
@@ -998,7 +1031,7 @@
         ontouchstart={handleTouchStart}
         ontouchend={handleTouchEnd}
         onwheel={handleWheel}
-        class="relative flex flex-1 items-center justify-center overflow-hidden pt-2 pb-12"
+        class="relative flex flex-1 touch-pan-y items-center justify-center overflow-hidden pt-2 pb-12"
       >
         <!-- Desktop subtle edge hover controls -->
         {#if canPrev}
@@ -1020,7 +1053,7 @@
             bind:this={contentEl}
             class="reader-content h-full will-change-transform"
             style="{readerInlineStyle} column-width: {pageWidth}px; column-gap: {COLUMN_GAP}px; column-fill: auto; height: {pageHeight}px; transform: translate3d(-{chapterPageIndex *
-              stride}px, 0, 0); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);"
+              stride}px, 0, 0); transition: transform 110ms ease-out;"
           >
             {@html renderedHtml}
           </article>

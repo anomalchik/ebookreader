@@ -44,9 +44,9 @@ export function litePwaPlugin(options: LitePwaOptions): Plugin {
 
       // 1. Write Web App Manifest
       const manifest = {
-        name: 'Читалка — EBook Reader',
-        short_name: 'Читалка',
-        description: 'Локальная PWA-читалка электронных книг EPUB и FB2 с поддержкой OPDS',
+        name: 'webfolio',
+        short_name: 'webfolio',
+        description: 'webfolio — локальная PWA-читалка электронных книг EPUB и FB2 с поддержкой OPDS',
         lang: 'ru',
         start_url: scope,
         scope,
@@ -91,7 +91,7 @@ export function litePwaPlugin(options: LitePwaOptions): Plugin {
         hash.update(rel);
         hash.update(fs.readFileSync(path.join(outDir, rel)));
       }
-      const cacheName = `ebookreader-v${hash.digest('hex').slice(0, 12)}`;
+      const cacheName = `webfolio-v${hash.digest('hex').slice(0, 12)}`;
       const precacheList = ['./', ...files.map((f) => `./${f}`)];
 
       // 3. Emit lean offline-first Service Worker

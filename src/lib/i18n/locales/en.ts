@@ -1,8 +1,8 @@
 import type { MessageKey } from '../types';
 
 export const en: Record<MessageKey, string> = {
-  'app.name': 'EBook Reader',
-  'app.title': 'EBook Reader — Local PWA',
+  'app.name': 'webfolio',
+  'app.title': 'webfolio',
   'app.tagline': 'Local EPUB & FB2 Reader',
   'nav.library': 'Library',
   'nav.opds': 'OPDS Catalogs',

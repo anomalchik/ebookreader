@@ -254,7 +254,7 @@
       type="button"
       onclick={triggerFilePicker}
       disabled={importing}
-      class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--ui-accent)] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[var(--ui-accent-hover)] disabled:opacity-60"
+      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] shadow-sm transition hover:bg-[var(--ui-accent-hover)] disabled:opacity-60"
     >
       {#if importing}
         <Icon name="loader" class="h-4 w-4 animate-spin" />
@@ -363,7 +363,7 @@
         <button
           type="button"
           onclick={triggerFilePicker}
-          class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--ui-accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--ui-accent-hover)]"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ui-accent)] px-6 py-2.5 text-sm font-medium text-[var(--ui-on-accent)] transition hover:bg-[var(--ui-accent-hover)]"
         >
           <Icon name="folder-open" class="h-4 w-4" />
           <span>{t('library.openFile')}</span>

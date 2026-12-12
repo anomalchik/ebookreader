@@ -74,24 +74,24 @@
           class="flex items-center gap-2.5 text-left"
         >
           <div
-            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ui-accent)] text-white"
+            class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--ui-accent)] text-[var(--ui-on-accent)] shadow-xs"
           >
             <Icon name="book-open" class="h-5 w-5" />
           </div>
           <div class="leading-tight">
-            <div class="text-base font-semibold tracking-tight">{t('app.name')}</div>
+            <div class="text-base font-bold tracking-tight">{t('app.name')}</div>
             <div class="hidden text-xs text-[var(--ui-text-muted)] sm:block">
               {t('app.tagline')}
             </div>
           </div>
         </button>
 
-        <!-- Desktop Navigation -->
-        <nav aria-label={t('nav.mainAria')} class="hidden items-center gap-1 md:flex">
+        <!-- Desktop Navigation (Material 3 Expressive pills) -->
+        <nav aria-label={t('nav.mainAria')} class="hidden items-center gap-1.5 md:flex">
           <button
             type="button"
             onclick={navigateLibrary}
-            class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition {route.name ===
+            class="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition {route.name ===
             'library'
               ? 'bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
               : 'text-[var(--ui-text-muted)] hover:bg-[var(--ui-surface-elevated)] hover:text-[var(--ui-text)]'}"
@@ -103,7 +103,7 @@
           <button
             type="button"
             onclick={navigateOpds}
-            class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition {route.name ===
+            class="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition {route.name ===
             'opds'
               ? 'bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
               : 'text-[var(--ui-text-muted)] hover:bg-[var(--ui-surface-elevated)] hover:text-[var(--ui-text)]'}"
@@ -120,7 +120,7 @@
             onclick={toggleLocale}
             aria-label={t('lang.switch')}
             title={t('lang.switch')}
-            class="flex h-10 items-center gap-1.5 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] px-2.5 text-xs font-semibold uppercase text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
+            class="flex h-10 items-center gap-1.5 rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] px-3 text-xs font-semibold uppercase text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
           >
             <Icon name="languages" class="h-4 w-4 text-[var(--ui-text-muted)]" />
             <span>{getLocale()}</span>
@@ -135,7 +135,7 @@
             title={settingsStore.state.uiTheme === 'dark'
               ? t('theme.toggleToLight')
               : t('theme.toggleToDark')}
-            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
           >
             {#if settingsStore.state.uiTheme === 'dark'}
               <Icon name="sun" class="h-5 w-5" />
@@ -167,13 +167,13 @@
       aria-label={t('nav.mobileAria')}
       class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)]/95 backdrop-blur md:hidden"
     >
-      <div class="grid h-12 grid-cols-2">
+      <div class="grid h-12 grid-cols-2 px-3 py-1.5 gap-2">
         <button
           type="button"
           onclick={navigateLibrary}
-          class="flex items-center justify-center gap-2 text-xs font-medium transition {route.name ===
+          class="flex items-center justify-center gap-2 rounded-full text-xs font-semibold transition {route.name ===
           'library'
-            ? 'text-[var(--ui-accent)]'
+            ? 'bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
             : 'text-[var(--ui-text-muted)]'}"
         >
           <Icon name="library" class="h-4 w-4" />
@@ -183,9 +183,9 @@
         <button
           type="button"
           onclick={navigateOpds}
-          class="flex items-center justify-center gap-2 text-xs font-medium transition {route.name ===
+          class="flex items-center justify-center gap-2 rounded-full text-xs font-semibold transition {route.name ===
           'opds'
-            ? 'text-[var(--ui-accent)]'
+            ? 'bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
             : 'text-[var(--ui-text-muted)]'}"
         >
           <Icon name="globe" class="h-4 w-4" />

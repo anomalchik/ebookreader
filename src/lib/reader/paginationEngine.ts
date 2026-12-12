@@ -116,6 +116,44 @@ export class BookPageEstimator {
   }
 }
 
+export function buildPageBlockMap(
+  contentEl: HTMLElement,
+  stride: number,
+  pageWidth: number,
+  pageCount: number,
+): Map<number, number> {
+  const map = new Map<number, number>();
+  if (stride <= 0 || pageCount <= 0) return map;
+
+  const contentLeft = contentEl.getBoundingClientRect().left;
+  const blocks = contentEl.querySelectorAll<HTMLElement>('[data-block-index]');
+
+  for (const el of blocks) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) continue;
+
+    const idx = Number(el.dataset.blockIndex ?? 0);
+    if (!Number.isFinite(idx)) continue;
+
+    const relLeft = Math.max(0, rect.left - contentLeft);
+    const relRight = Math.max(relLeft, rect.right - contentLeft);
+    const startPage = Math.min(pageCount - 1, Math.floor((relLeft + 4) / stride));
+    const endPage = Math.min(pageCount - 1, Math.floor(Math.max(0, relRight - 4) / stride));
+
+    for (let p = startPage; p <= endPage; p++) {
+      if (!map.has(p)) {
+        const pageStart = p * stride;
+        const pageEnd = pageStart + pageWidth;
+        if (relRight > pageStart + 4 && relLeft < pageEnd - 4) {
+          map.set(p, idx);
+        }
+      }
+    }
+  }
+
+  return map;
+}
+
 export function findVisibleBlockPaginated(
   contentEl: HTMLElement,
   pageIndex: number,

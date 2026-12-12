@@ -30,7 +30,7 @@
         <button
           type="button"
           onclick={() => pwaState.updateServiceWorker()}
-          class="rounded-lg bg-[var(--ui-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[var(--ui-accent-hover)]"
+          class="rounded-full bg-[var(--ui-accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--ui-on-accent)] transition hover:bg-[var(--ui-accent-hover)]"
         >
           {t('pwa.reload')}
         </button>

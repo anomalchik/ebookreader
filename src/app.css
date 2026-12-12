@@ -2,55 +2,84 @@
 
 /* ===========================
    UI Themes (Light & Dark)
+   Material 3 Expressive + System AccentColor
    =========================== */
 :root,
 [data-ui-theme="light"] {
   color-scheme: light;
-  --ui-bg: #f8f9fb;
+  --ui-accent: #5b50d6;
+  --ui-on-accent: #ffffff;
+  --ui-accent-hover: #473cc0;
+  --ui-accent-soft: #ebe8ff;
+  --ui-bg: #f8f7fc;
   --ui-surface: #ffffff;
-  --ui-surface-elevated: #f1f4f9;
-  --ui-border: #e2e6ee;
-  --ui-text: #14171f;
-  --ui-text-muted: #5a6475;
-  --ui-accent: #2563eb;
-  --ui-accent-hover: #1d4ed8;
-  --ui-accent-soft: #eff6ff;
+  --ui-surface-elevated: #f1effa;
+  --ui-border: #e3e0f0;
+  --ui-text: #181624;
+  --ui-text-muted: #5d5970;
   --ui-danger: #dc2626;
-  --ui-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  --ui-shadow: 0 4px 20px rgba(24, 22, 36, 0.08);
 }
 
 [data-ui-theme="dark"] {
   color-scheme: dark;
-  --ui-bg: #121214;
-  --ui-surface: #1b1b1f;
-  --ui-surface-elevated: #25252b;
-  --ui-border: #2e2e36;
-  --ui-text: #ececf1;
-  --ui-text-muted: #9a9aa6;
-  --ui-accent: #60a5fa;
-  --ui-accent-hover: #93c5fd;
-  --ui-accent-soft: rgba(96, 165, 250, 0.14);
+  --ui-accent: #b8adff;
+  --ui-on-accent: #1d154d;
+  --ui-accent-hover: #cfc7ff;
+  --ui-accent-soft: rgba(184, 173, 255, 0.16);
+  --ui-bg: #121118;
+  --ui-surface: #1b1a24;
+  --ui-surface-elevated: #262433;
+  --ui-border: #333044;
+  --ui-text: #efedf7;
+  --ui-text-muted: #a19cb5;
   --ui-danger: #f87171;
   --ui-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Adapt dynamically to phone/OS system accent color (Material You / AccentColor) */
+@supports (color: color-mix(in srgb, AccentColor 50%, white)) {
+  :root,
+  [data-ui-theme="light"] {
+    --ui-accent: AccentColor;
+    --ui-on-accent: AccentColorText;
+    --ui-accent-hover: color-mix(in srgb, AccentColor 84%, black);
+    --ui-accent-soft: color-mix(in srgb, AccentColor 14%, transparent);
+    --ui-bg: color-mix(in srgb, AccentColor 4%, #faf9fc);
+    --ui-surface: color-mix(in srgb, AccentColor 1.5%, #ffffff);
+    --ui-surface-elevated: color-mix(in srgb, AccentColor 8%, #f4f3f8);
+    --ui-border: color-mix(in srgb, AccentColor 14%, #e2e4ea);
+  }
+
+  [data-ui-theme="dark"] {
+    --ui-accent: AccentColor;
+    --ui-on-accent: AccentColorText;
+    --ui-accent-hover: color-mix(in srgb, AccentColor 84%, white);
+    --ui-accent-soft: color-mix(in srgb, AccentColor 18%, transparent);
+    --ui-bg: color-mix(in srgb, AccentColor 5%, #111114);
+    --ui-surface: color-mix(in srgb, AccentColor 9%, #16161b);
+    --ui-surface-elevated: color-mix(in srgb, AccentColor 14%, #1e1e26);
+    --ui-border: color-mix(in srgb, AccentColor 18%, #2b2b34);
+  }
 }
 
 /* ===========================
    Book Page Themes (6 themes)
    =========================== */
 [data-page-theme="follow-ui"] {
-  --page-bg: #ffffff;
-  --page-text: #1a1a1e;
-  --page-muted: #5c6370;
-  --page-accent: #2563eb;
-  --page-selection: rgba(37, 99, 235, 0.2);
+  --page-bg: var(--ui-surface);
+  --page-text: var(--ui-text);
+  --page-muted: var(--ui-text-muted);
+  --page-accent: var(--ui-accent);
+  --page-selection: var(--ui-accent-soft);
 }
 
 [data-ui-theme="dark"] [data-page-theme="follow-ui"] {
-  --page-bg: #161618;
-  --page-text: #e2e2e6;
-  --page-muted: #9898a6;
-  --page-accent: #60a5fa;
-  --page-selection: rgba(96, 165, 250, 0.28);
+  --page-bg: var(--ui-bg);
+  --page-text: var(--ui-text);
+  --page-muted: var(--ui-text-muted);
+  --page-accent: var(--ui-accent);
+  --page-selection: var(--ui-accent-soft);
 }
 
 [data-page-theme="sepia"] {
@@ -112,6 +141,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .safe-top {
