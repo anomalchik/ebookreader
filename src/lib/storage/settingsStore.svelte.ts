@@ -150,14 +150,18 @@ export function getThemeBarColor(
 export function setSystemBarsColor(color: string, isDark = false): void {
   if (typeof document === 'undefined') return;
 
-  // Replace the <meta name="theme-color"> node so Android Edge / Chrome always
-  // triggers a native status-bar & browser-chrome color update.
+  // Update existing <meta name="theme-color"> tags in-place (both light and dark
+  // media variants) so Chrome/Edge/Safari reliably apply the active app theme
+  // even when the OS is in dark mode.
   const existingMetas = document.querySelectorAll('meta[name="theme-color"]');
-  existingMetas.forEach((el) => el.remove());
-  const nextMeta = document.createElement('meta');
-  nextMeta.name = 'theme-color';
-  nextMeta.content = color;
-  document.head.appendChild(nextMeta);
+  if (existingMetas.length > 0) {
+    existingMetas.forEach((el) => el.setAttribute('content', color));
+  } else {
+    const nextMeta = document.createElement('meta');
+    nextMeta.name = 'theme-color';
+    nextMeta.content = color;
+    document.head.appendChild(nextMeta);
+  }
 
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (appleMeta) {

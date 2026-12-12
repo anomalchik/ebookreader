@@ -10,7 +10,8 @@
       name="description"
       content="Локальная PWA-читалка электронных книг EPUB и FB2 с поддержкой OPDS"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -51,9 +52,9 @@
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
           document.documentElement.style.backgroundColor = barColor;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) {
-            meta.setAttribute('content', barColor);
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute('content', barColor);
           }
         } catch (e) {}
       })();
