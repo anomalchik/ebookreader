@@ -1114,7 +1114,6 @@
         onscroll={handleScroll}
         onclick={handleContentClick}
         class="flex-1 overflow-y-auto scroll-smooth"
-        style="margin-bottom: calc(36px + env(safe-area-inset-bottom, 0px));"
       >
         <div
           class="mx-auto max-w-[780px]"

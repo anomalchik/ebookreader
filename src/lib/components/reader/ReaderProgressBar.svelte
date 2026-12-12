@@ -51,20 +51,29 @@
 
 <!-- Subtle always-visible bottom reading status strip -->
 {#if !toolbarVisible}
-  <div
-    class="safe-bottom pointer-events-none fixed right-0 bottom-0 left-0 z-20 bg-[var(--page-bg)] px-4"
-  >
-    <div class="mx-auto max-w-3xl space-y-1 py-2.5">
-      <div class="flex items-center justify-end text-[10px] leading-none text-[var(--page-muted)] tabular-nums">
-        <span>
-          {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
-        </span>
-      </div>
-      <div class="h-[2px] w-full overflow-hidden rounded-full bg-[var(--page-muted)]/20">
+  <div class="pointer-events-none fixed right-0 bottom-0 left-0 z-20">
+    <!-- Soft fade so scrolled text never shows half-clipped glyph tops -->
+    <div
+      class="h-4 w-full"
+      style="background: linear-gradient(to bottom, transparent, var(--page-bg));"
+    ></div>
+    <div class="safe-bottom bg-[var(--page-bg)] px-4">
+      <div class="mx-auto max-w-3xl space-y-1 py-2.5">
         <div
-          class="h-full bg-[var(--page-accent)]/70 transition-all duration-200"
-          style="width: {displayedPercent}%"
-        ></div>
+          class="flex items-center justify-end text-[10px] leading-none text-[var(--page-muted)] tabular-nums"
+        >
+          <span>
+            {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
+          </span>
+        </div>
+        <div class="h-[2px] w-full overflow-hidden rounded-full bg-[var(--page-muted)]/20">
+          {#if displayedPercent > 0}
+            <div
+              class="h-full bg-[var(--page-accent)]/70 transition-all duration-200"
+              style="width: {displayedPercent}%"
+            ></div>
+          {/if}
+        </div>
       </div>
     </div>
   </div>
