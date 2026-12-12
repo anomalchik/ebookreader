@@ -69,7 +69,7 @@
 {:else}
   <!-- Compact Single-Row Interactive Bottom Toolbar -->
   <footer
-    class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)]"
+    class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--page-chrome-border)] bg-[var(--page-chrome-bg)] text-[var(--page-text)]"
   >
     <div class="mx-auto max-w-3xl px-3 py-1.5 sm:px-4">
       <div class="flex items-center gap-2 sm:gap-2.5">
@@ -79,7 +79,7 @@
           disabled={!canPrev}
           aria-label={t('reader.prevPage')}
           title={t('reader.prevPage')}
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)] disabled:opacity-35"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--page-chrome-border)] bg-[var(--page-chrome-surface)] text-[var(--page-text)] transition hover:border-[var(--page-accent)] disabled:opacity-35"
         >
           <Icon name="chevron-left" class="h-4 w-4" />
         </button>
@@ -96,7 +96,7 @@
           class="reader-range flex-1 cursor-pointer"
         />
 
-        <span class="shrink-0 text-[11px] text-[var(--ui-text-muted)] tabular-nums">
+        <span class="shrink-0 text-[11px] text-[var(--page-muted)] tabular-nums">
           {displayedPage}/{totalPages} · {displayedPercent}%
         </span>
 
@@ -106,7 +106,7 @@
           disabled={!canNext}
           aria-label={t('reader.nextPage')}
           title={t('reader.nextPage')}
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)] disabled:opacity-35"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--page-chrome-border)] bg-[var(--page-chrome-surface)] text-[var(--page-text)] transition hover:border-[var(--page-accent)] disabled:opacity-35"
         >
           <Icon name="chevron-right" class="h-4 w-4" />
         </button>

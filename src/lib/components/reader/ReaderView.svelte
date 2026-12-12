@@ -233,7 +233,10 @@
     if (typeof document === 'undefined' || !viewportEl) return;
     const root = viewportEl.closest<HTMLElement>('[data-page-theme]');
     if (!root) return;
-    const bg = getComputedStyle(root).getPropertyValue('--page-bg').trim();
+    const styles = getComputedStyle(root);
+    const bg = styles
+      .getPropertyValue(toolbarVisible ? '--page-chrome-bg' : '--page-bg')
+      .trim();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && bg) {
       meta.setAttribute('content', bg);
@@ -845,7 +848,11 @@
 
   // Sync theme-color meta tag
   $effect(() => {
-    const _themeDeps = [settingsStore.state.uiTheme, settingsStore.state.pageTheme];
+    const _themeDeps = [
+      settingsStore.state.uiTheme,
+      settingsStore.state.pageTheme,
+      toolbarVisible,
+    ];
     void _themeDeps;
     syncThemeColorMeta();
   });
@@ -911,7 +918,7 @@
   <!-- Top Reader Toolbar -->
   {#if toolbarVisible}
     <header
-      class="safe-top fixed top-0 right-0 left-0 z-30 border-b border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)]"
+      class="safe-top fixed top-0 right-0 left-0 z-30 border-b border-[var(--page-chrome-border)] bg-[var(--page-chrome-bg)] text-[var(--page-text)]"
     >
       <div class="mx-auto flex h-14 max-w-4xl items-center justify-between gap-1.5 px-2.5 sm:px-4">
         <div class="flex shrink-0 items-center gap-0.5">
@@ -922,7 +929,7 @@
               onBack();
             }}
             aria-label={t('reader.backToLibrary')}
-            class="inline-flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-medium transition hover:bg-[var(--ui-surface-elevated)] sm:px-2.5"
+            class="inline-flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-medium transition hover:bg-[var(--page-chrome-surface)] sm:px-2.5"
           >
             <Icon name="arrow-left" class="h-4 w-4" />
             <span class="hidden sm:inline">{t('reader.backToLibrary')}</span>
@@ -934,7 +941,7 @@
             onclick={() => (tocOpen = true)}
             aria-label={t('reader.toc')}
             title={t('reader.toc')}
-            class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
+            class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--page-text)] transition hover:bg-[var(--page-chrome-surface)]"
           >
             <Icon name="list" class="h-5 w-5" />
           </button>
@@ -945,7 +952,7 @@
             {book?.metadata.title ?? t('app.name')}
           </div>
           {#if chapter}
-            <div class="truncate text-[11px] text-[var(--ui-text-muted)]">
+            <div class="truncate text-[11px] text-[var(--page-muted)]">
               {chapter.title}
             </div>
           {/if}
@@ -958,9 +965,9 @@
             onclick={() => (bookmarksOpen = true)}
             aria-label="{t('reader.bookmarks')} ({bookmarkCountLabel})"
             title={t('reader.bookmarks')}
-            class="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--ui-surface-elevated)] {currentPageBookmark
-              ? 'text-[var(--ui-accent)]'
-              : 'text-[var(--ui-text)]'}"
+            class="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--page-chrome-surface)] {currentPageBookmark
+              ? 'text-[var(--page-accent)]'
+              : 'text-[var(--page-text)]'}"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -983,7 +990,7 @@
                 font-size={bookmarkCountLabel.length >= 3 ? '7.4' : '9.2'}
                 font-weight="700"
                 font-family="system-ui, -apple-system, sans-serif"
-                fill={currentPageBookmark ? 'var(--ui-on-accent)' : 'currentColor'}
+                fill={currentPageBookmark ? 'var(--page-on-accent)' : 'currentColor'}
               >
                 {bookmarkCountLabel}
               </text>
@@ -997,7 +1004,7 @@
             aria-label={settingsStore.state.uiTheme === 'dark'
               ? t('theme.toggleToLight')
               : t('theme.toggleToDark')}
-            class="hidden h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)] sm:flex"
+            class="hidden h-10 w-10 items-center justify-center rounded-xl text-[var(--page-text)] transition hover:bg-[var(--page-chrome-surface)] sm:flex"
           >
             {#if settingsStore.state.uiTheme === 'dark'}
               <Icon name="sun" class="h-5 w-5" />
@@ -1012,7 +1019,7 @@
             onclick={() => (appearanceOpen = true)}
             aria-label={t('reader.appearance')}
             title={t('reader.appearance')}
-            class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
+            class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--page-text)] transition hover:bg-[var(--page-chrome-surface)]"
           >
             <Icon name="sliders" class="h-5 w-5" />
           </button>
@@ -1157,9 +1164,9 @@
         <button
           type="button"
           onclick={() => void handleJumpBack()}
-          class="inline-flex items-center gap-2 rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-2 text-xs font-medium text-[var(--ui-text)] shadow-lg transition hover:border-[var(--ui-accent)]"
+          class="inline-flex items-center gap-2 rounded-full border border-[var(--page-chrome-border)] bg-[var(--page-chrome-bg)] px-4 py-2 text-xs font-medium text-[var(--page-text)] shadow-lg transition hover:border-[var(--page-accent)]"
         >
-          <Icon name="undo" class="h-3.5 w-3.5 text-[var(--ui-accent)]" />
+          <Icon name="undo" class="h-3.5 w-3.5 text-[var(--page-accent)]" />
           <span>{t('reader.jumpBack')}</span>
         </button>
       </div>
@@ -1169,7 +1176,7 @@
     {#if toastMessage}
       <div
         role="status"
-        class="pointer-events-none fixed top-16 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[var(--ui-surface)] px-4 py-1.5 text-xs font-medium text-[var(--ui-text)] shadow-lg ring-1 ring-[var(--ui-border)]"
+        class="pointer-events-none fixed top-16 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[var(--page-chrome-bg)] px-4 py-1.5 text-xs font-medium text-[var(--page-text)] shadow-lg ring-1 ring-[var(--page-chrome-border)]"
       >
         {toastMessage}
       </div>

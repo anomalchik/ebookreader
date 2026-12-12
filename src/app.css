@@ -45,7 +45,11 @@
   --page-text: var(--ui-text);
   --page-muted: var(--ui-text-muted);
   --page-accent: var(--ui-accent);
+  --page-on-accent: var(--ui-on-accent);
   --page-selection: var(--ui-accent-soft);
+  --page-chrome-bg: var(--ui-surface);
+  --page-chrome-surface: var(--ui-surface-elevated);
+  --page-chrome-border: var(--ui-border);
 }
 
 [data-ui-theme="dark"] [data-page-theme="follow-ui"] {
@@ -53,7 +57,11 @@
   --page-text: var(--ui-text);
   --page-muted: var(--ui-text-muted);
   --page-accent: var(--ui-accent);
+  --page-on-accent: var(--ui-on-accent);
   --page-selection: var(--ui-accent-soft);
+  --page-chrome-bg: var(--ui-surface);
+  --page-chrome-surface: var(--ui-surface-elevated);
+  --page-chrome-border: var(--ui-border);
 }
 
 [data-page-theme="sepia"] {
@@ -61,7 +69,11 @@
   --page-text: #433422;
   --page-muted: #8c7250;
   --page-accent: #9a5b13;
+  --page-on-accent: #ffffff;
   --page-selection: rgba(154, 91, 19, 0.2);
+  --page-chrome-bg: #ede2c8;
+  --page-chrome-surface: #e3d5b5;
+  --page-chrome-border: #d5c39e;
 }
 
 [data-page-theme="gray"] {
@@ -69,7 +81,11 @@
   --page-text: #1f2937;
   --page-muted: #6b7280;
   --page-accent: #374151;
+  --page-on-accent: #ffffff;
   --page-selection: rgba(55, 65, 81, 0.2);
+  --page-chrome-bg: #dcdfe5;
+  --page-chrome-surface: #cfd4dc;
+  --page-chrome-border: #bfc6d0;
 }
 
 [data-page-theme="grass"] {
@@ -77,7 +93,11 @@
   --page-text: #1e3323;
   --page-muted: #52795a;
   --page-accent: #2d6a3e;
+  --page-on-accent: #ffffff;
   --page-selection: rgba(45, 106, 62, 0.2);
+  --page-chrome-bg: #dcecd9;
+  --page-chrome-surface: #cce2c9;
+  --page-chrome-border: #b8d3b5;
 }
 
 [data-page-theme="cherry"] {
@@ -85,7 +105,11 @@
   --page-text: #3d222b;
   --page-muted: #915b6c;
   --page-accent: #9f2c52;
+  --page-on-accent: #ffffff;
   --page-selection: rgba(159, 44, 82, 0.2);
+  --page-chrome-bg: #f3dfe5;
+  --page-chrome-surface: #ead0d8;
+  --page-chrome-border: #dcbbc6;
 }
 
 [data-page-theme="sky"] {
@@ -93,7 +117,11 @@
   --page-text: #1c2e3f;
   --page-muted: #4f7291;
   --page-accent: #1d5f96;
+  --page-on-accent: #ffffff;
   --page-selection: rgba(29, 95, 150, 0.2);
+  --page-chrome-bg: #dceaf6;
+  --page-chrome-surface: #cce0f1;
+  --page-chrome-border: #b5cfe6;
 }
 
 /* ===========================
@@ -307,7 +335,7 @@ body {
   appearance: none;
   height: 3px;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--ui-text-muted) 28%, transparent);
+  background: color-mix(in srgb, var(--page-muted) 32%, transparent);
   outline: none;
 }
 
@@ -317,7 +345,7 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 9999px;
-  background: var(--ui-accent);
+  background: var(--page-accent);
   cursor: pointer;
 }
 
@@ -326,6 +354,6 @@ body {
   height: 12px;
   border: none;
   border-radius: 9999px;
-  background: var(--ui-accent);
+  background: var(--page-accent);
   cursor: pointer;
 }
