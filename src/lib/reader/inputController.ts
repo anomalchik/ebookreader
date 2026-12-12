@@ -27,3 +27,15 @@ export function detectHorizontalSwipe(
   if (Math.abs(dx) < Math.abs(dy) * 1.3) return null;
   return dx < 0 ? 'left' : 'right';
 }
+
+export type WheelPageDirection = 'prev' | 'next' | null;
+
+export function detectWheelPageDirection(
+  deltaX: number,
+  deltaY: number,
+  minDelta = 10,
+): WheelPageDirection {
+  const primary = Math.abs(deltaY) >= Math.abs(deltaX) ? deltaY : deltaX;
+  if (Math.abs(primary) < minDelta) return null;
+  return primary > 0 ? 'next' : 'prev';
+}

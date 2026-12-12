@@ -5,7 +5,11 @@
   import type { ChapterContent, ParsedBook, TocItem } from '$lib/core/book/types';
   import { hyphenateHtml } from '$lib/core/hyphenation/hyphenator';
   import { t } from '$lib/i18n/index.svelte';
-  import { classifyEdgeTapZone, detectHorizontalSwipe } from '$lib/reader/inputController';
+  import {
+    classifyEdgeTapZone,
+    detectHorizontalSwipe,
+    detectWheelPageDirection,
+  } from '$lib/reader/inputController';
   import {
     BookPageEstimator,
     extractExcerptAroundBlock,
@@ -84,6 +88,10 @@
   let touchStartX = 0;
   let touchStartY = 0;
   let touchMoved = false;
+
+  // Desktop mouse wheel pagination cooldown
+  let lastWheelFlipAt = 0;
+  const WHEEL_COOLDOWN_MS = 260;
 
   // Screen Wake Lock controller
   let wakeLockCtrl: WakeLockController | null = null;
@@ -539,6 +547,27 @@
     }
   }
 
+  function handleWheel(event: WheelEvent) {
+    if (settingsStore.state.readingMode !== 'paginated') return;
+    if (event.ctrlKey || event.metaKey) return;
+    if (appearanceOpen || tocOpen || bookmarksOpen || activeFootnoteHtml) return;
+
+    const dir = detectWheelPageDirection(event.deltaX, event.deltaY);
+    if (!dir) return;
+
+    event.preventDefault();
+
+    const now = performance.now();
+    if (now - lastWheelFlipAt < WHEEL_COOLDOWN_MS) return;
+    lastWheelFlipAt = now;
+
+    if (dir === 'next') {
+      void goNextPage();
+    } else {
+      void goPrevPage();
+    }
+  }
+
   function handleContentClick(event: MouseEvent) {
     if (touchMoved) {
       touchMoved = false;
@@ -978,6 +1007,7 @@
         onclick={handleContentClick}
         ontouchstart={handleTouchStart}
         ontouchend={handleTouchEnd}
+        onwheel={handleWheel}
         class="relative flex flex-1 items-center justify-center overflow-hidden pt-2 pb-6"
       >
         <!-- Desktop subtle edge hover controls -->

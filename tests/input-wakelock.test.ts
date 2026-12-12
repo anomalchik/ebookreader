@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { classifyEdgeTapZone, detectHorizontalSwipe } from '$lib/reader/inputController';
+import {
+  classifyEdgeTapZone,
+  detectHorizontalSwipe,
+  detectWheelPageDirection,
+} from '$lib/reader/inputController';
 import { WakeLockController } from '$lib/reader/wakeLock';
 
 describe('Mobile Edge Tap Zones & Swipe Detection', () => {
@@ -17,6 +21,14 @@ describe('Mobile Edge Tap Zones & Swipe Detection', () => {
     expect(detectHorizontalSwipe(120, 300, 210, 305)).toBe('right');
     expect(detectHorizontalSwipe(200, 300, 180, 305)).toBeNull(); // too short
     expect(detectHorizontalSwipe(200, 300, 130, 180)).toBeNull(); // too diagonal/vertical
+  });
+
+  it('maps mouse wheel deltas to next/prev page turns and ignores tiny jitter', () => {
+    expect(detectWheelPageDirection(0, 100)).toBe('next');
+    expect(detectWheelPageDirection(0, -100)).toBe('prev');
+    expect(detectWheelPageDirection(60, 0)).toBe('next');
+    expect(detectWheelPageDirection(-60, 0)).toBe('prev');
+    expect(detectWheelPageDirection(0, 4)).toBeNull();
   });
 });
 
