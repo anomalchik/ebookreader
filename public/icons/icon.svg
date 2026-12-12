@@ -1,24 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Material 3 Expressive Tonal Background -->
-  <rect width="512" height="512" rx="124" fill="#3B2FA3" />
-  <!-- Expressive Soft Scalloped Clover Container -->
-  <path
-    d="M256 64c44 0 68 24 96 24 44 0 72 28 72 72 0 28 24 52 24 96s-24 68-24 96c0 44-28 72-72 72-28 0-52 24-96 24s-68-24-96-24c-44 0-72-28-72-72 0-28-24-52-24-96s24-68 24-96c0-44 28-72 72-72 28 0 52-24 96-24Z"
-    fill="#E8E1FF"
-  />
-  <!-- Left Rounded Book Page -->
-  <path
-    d="M148 186c0-18 14-32 32-32h40c20 0 36 16 36 36v154c0-14-12-24-26-24h-50c-18 0-32-14-32-32V186Z"
-    fill="#5B50D6"
-  />
-  <!-- Right Rounded Book Page (Tonal) -->
-  <path
-    d="M364 186c0-18-14-32-32-32h-40c-20 0-36 16-36 36v154c0-14 12-24 26-24h50c18 0 32-14 32-32V186Z"
-    fill="#7C70F0"
-  />
-  <!-- Expressive Coral-Amber Pill Bookmark -->
-  <path
-    d="M294 148h40v104c0 9-10 14-17 9l-3-2-3 2c-7 5-17 0-17-9V148Z"
-    fill="#FF7A59"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <rect width="36" height="36" rx="10" fill="#2563EB" />
+  <g
+    transform="translate(6 6)"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 7v14" />
+    <path
+      d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+    />
+  </g>
 </svg>
