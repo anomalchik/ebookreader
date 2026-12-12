@@ -10,6 +10,7 @@
     classifyEdgeTapZone,
     detectHorizontalSwipe,
     detectWheelPageDirection,
+    isSystemEdgeGesture,
   } from '$lib/reader/inputController';
   import {
     BookPageEstimator,
@@ -95,6 +96,7 @@
   let touchStartY = 0;
   let touchStartTime = 0;
   let touchStartTarget: EventTarget | null = null;
+  let touchCancelled = false;
   let lastTouchHandledAt = 0;
 
   // Cached pageIndex -> first blockIndex map for O(1) zero-reflow page flips
@@ -547,9 +549,18 @@
     touchStartY = event.touches[0].clientY;
     touchStartTime = performance.now();
     touchStartTarget = event.target;
+    touchCancelled = false;
+  }
+
+  function handleTouchCancel() {
+    touchCancelled = true;
   }
 
   function handleTouchEnd(event: TouchEvent) {
+    if (touchCancelled) {
+      touchCancelled = false;
+      return;
+    }
     if (settingsStore.state.readingMode !== 'paginated') return;
     if (event.changedTouches.length !== 1) return;
 
@@ -561,17 +572,21 @@
 
     const endX = event.changedTouches[0].clientX;
     const endY = event.changedTouches[0].clientY;
-    const swipe = detectHorizontalSwipe(touchStartX, touchStartY, endX, endY);
 
-    if (swipe === 'left') {
-      lastTouchHandledAt = performance.now();
-      void goNextPage();
-      return;
-    }
-    if (swipe === 'right') {
-      lastTouchHandledAt = performance.now();
-      void goPrevPage();
-      return;
+    // Ignore swipes starting at the extreme screen bezel where Android/iOS OS back gestures begin
+    const startedAtSystemEdge = isSystemEdgeGesture(touchStartX, window.innerWidth);
+    if (!startedAtSystemEdge) {
+      const swipe = detectHorizontalSwipe(touchStartX, touchStartY, endX, endY);
+      if (swipe === 'left') {
+        lastTouchHandledAt = performance.now();
+        void goNextPage();
+        return;
+      }
+      if (swipe === 'right') {
+        lastTouchHandledAt = performance.now();
+        void goPrevPage();
+        return;
+      }
     }
 
     // Instant edge-tap handling directly on touchend (0ms delay, no waiting for synthetic click)
@@ -1065,6 +1080,7 @@
         bind:this={viewportEl}
         onclick={handleContentClick}
         ontouchstart={handleTouchStart}
+        ontouchcancel={handleTouchCancel}
         ontouchend={handleTouchEnd}
         onwheel={handleWheel}
         class="relative flex flex-1 touch-none items-center justify-center overflow-hidden overscroll-none pt-2 pb-12"

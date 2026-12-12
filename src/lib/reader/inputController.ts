@@ -14,6 +14,15 @@ export function classifyEdgeTapZone(
   return 'center';
 }
 
+export function isSystemEdgeGesture(
+  startX: number,
+  viewportWidth: number,
+  edgeMarginPx = 28,
+): boolean {
+  if (viewportWidth <= edgeMarginPx * 2) return false;
+  return startX <= edgeMarginPx || startX >= viewportWidth - edgeMarginPx;
+}
+
 export function detectHorizontalSwipe(
   startX: number,
   startY: number,

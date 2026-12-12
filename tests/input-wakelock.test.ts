@@ -3,6 +3,7 @@ import {
   classifyEdgeTapZone,
   detectHorizontalSwipe,
   detectWheelPageDirection,
+  isSystemEdgeGesture,
 } from '$lib/reader/inputController';
 import { WakeLockController } from '$lib/reader/wakeLock';
 
@@ -21,6 +22,13 @@ describe('Mobile Edge Tap Zones & Swipe Detection', () => {
     expect(detectHorizontalSwipe(120, 300, 210, 305)).toBe('right');
     expect(detectHorizontalSwipe(200, 300, 180, 305)).toBeNull(); // too short
     expect(detectHorizontalSwipe(200, 300, 130, 180)).toBeNull(); // too diagonal/vertical
+  });
+
+  it('detects system OS edge-back gesture start zones at screen bezels', () => {
+    expect(isSystemEdgeGesture(8, 390)).toBe(true);
+    expect(isSystemEdgeGesture(382, 390)).toBe(true);
+    expect(isSystemEdgeGesture(60, 390)).toBe(false);
+    expect(isSystemEdgeGesture(330, 390)).toBe(false);
   });
 
   it('maps mouse wheel deltas to next/prev page turns and ignores tiny jitter', () => {
