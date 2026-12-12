@@ -77,7 +77,7 @@
               id="settings-locale"
               value={getLocalePreference()}
               onchange={handleLocaleChange}
-              class="h-11 w-full appearance-none rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] pr-9 pl-3.5 text-sm font-medium text-[var(--ui-text)] focus:border-[var(--ui-accent)] focus:outline-none"
+              class="custom-select h-11 w-full rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] pr-10 pl-3.5 text-sm font-medium text-[var(--ui-text)] focus:border-[var(--ui-accent)] focus:outline-none"
             >
               <option value="auto">{t('lang.auto')}</option>
               {#each LOCALE_OPTIONS as opt (opt.code)}
@@ -86,7 +86,7 @@
             </select>
             <Icon
               name="chevron-right"
-              class="pointer-events-none absolute right-3 h-4 w-4 rotate-90 text-[var(--ui-text-muted)]"
+              class="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 rotate-90 text-[var(--ui-text-muted)]"
             />
           </div>
         </div>

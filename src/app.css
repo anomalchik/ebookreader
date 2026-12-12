@@ -223,6 +223,13 @@ body {
   padding-right: calc(1rem + env(safe-area-inset-right, 0px));
 }
 
+select.custom-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
 /* ===========================
    Book Typography (.reader-content)
    =========================== */

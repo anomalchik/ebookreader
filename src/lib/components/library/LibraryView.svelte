@@ -330,12 +330,12 @@
       <div class="relative flex items-center">
         <Icon
           name="arrow-up-down"
-          class="pointer-events-none absolute left-3 h-4 w-4 text-[var(--ui-text-muted)]"
+          class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ui-text-muted)]"
         />
         <select
           bind:value={sortMode}
           aria-label={t('library.sortAria')}
-          class="h-11 w-full appearance-none rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] pr-9 pl-9 text-sm text-[var(--ui-text)] focus:border-[var(--ui-accent)] focus:outline-none sm:w-auto"
+          class="custom-select h-11 w-full rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] pr-10 pl-10 text-sm text-[var(--ui-text)] focus:border-[var(--ui-accent)] focus:outline-none sm:w-auto"
         >
           <option value="recent">{t('library.sortRecent')}</option>
           <option value="title">{t('library.sortTitle')}</option>
@@ -344,7 +344,7 @@
         </select>
         <Icon
           name="chevron-right"
-          class="pointer-events-none absolute right-3 h-4 w-4 rotate-90 text-[var(--ui-text-muted)]"
+          class="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 rotate-90 text-[var(--ui-text-muted)]"
         />
       </div>
     </div>
