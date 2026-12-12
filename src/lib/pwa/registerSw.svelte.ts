@@ -1,3 +1,16 @@
+/**
+ * Clears ONLY Service Worker / HTTP Cache Storage entries (app shell & assets).
+ * User data in IndexedDB (books, progress, bookmarks, OPDS catalogs) and
+ * localStorage (settings, language) is NEVER touched.
+ */
+export async function clearAppAssetCaches(keepCacheName?: string): Promise<number> {
+  if (typeof caches === 'undefined') return 0;
+  const keys = await caches.keys();
+  const toDelete = keys.filter((key) => !keepCacheName || key !== keepCacheName);
+  await Promise.all(toDelete.map((key) => caches.delete(key)));
+  return toDelete.length;
+}
+
 class PwaState {
   needRefresh = $state(false);
   offlineReady = $state(false);
@@ -19,9 +32,19 @@ class PwaState {
       window.location.reload();
     });
 
+    const checkForUpdates = () => {
+      void this.registration?.update().catch(() => {});
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkForUpdates();
+      }
+    });
+
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('./sw.js', { scope: './' })
+        .register('./sw.js', { scope: './', updateViaCache: 'none' })
         .then((reg) => {
           this.registration = reg;
 
@@ -49,13 +72,22 @@ class PwaState {
     });
   }
 
-  updateServiceWorker(): void {
+  async updateServiceWorker(): Promise<void> {
     const waiting = this.registration?.waiting;
     if (waiting) {
+      // The new SW's activate handler purges all outdated Cache Storage entries
+      // without touching IndexedDB or localStorage.
       waiting.postMessage({ type: 'SKIP_WAITING' });
-    } else {
-      window.location.reload();
+      return;
     }
+
+    // Fallback: manually clear app asset caches only and reload
+    try {
+      await clearAppAssetCaches();
+    } catch {
+      // Ignore cache API errors
+    }
+    window.location.reload();
   }
 
   dismiss(): void {

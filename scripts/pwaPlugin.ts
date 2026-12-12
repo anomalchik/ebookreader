@@ -96,23 +96,33 @@ export function litePwaPlugin(options: LitePwaOptions): Plugin {
 
       // 3. Emit lean offline-first Service Worker
       const swSource = `const CACHE_NAME = ${JSON.stringify(cacheName)};
-const CACHE_PREFIX = 'ebookreader-v';
 const PRECACHE_URLS = ${JSON.stringify(precacheList)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_URLS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' })).then((res) => {
+            if (!res.ok) throw new Error('Failed to precache ' + url);
+            return cache.put(url, res);
+          })
+        )
+      )
+    )
   );
 });
 
 self.addEventListener('activate', (event) => {
+  // Delete all outdated Cache Storage entries (including legacy caches),
+  // leaving user data in IndexedDB and localStorage completely untouched.
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .filter((k) => k !== CACHE_NAME)
             .map((k) => caches.delete(k))
         )
       )
