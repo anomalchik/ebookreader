@@ -23,33 +23,62 @@
   }
 
   let route = $state<RouteState>(parseRoute());
+  let pushedReaderFromApp = false;
 
   const loadReader = () => import('$lib/components/reader/ReaderView.svelte');
   const loadOpds = () => import('$lib/components/opds/OpdsView.svelte');
 
   function navigateLibrary() {
     route = { name: 'library' };
-    if (typeof window !== 'undefined') window.location.hash = '#/';
+    if (typeof window !== 'undefined' && window.location.hash !== '#/') {
+      window.history.replaceState(null, '', '#/');
+    }
   }
 
   function navigateOpds() {
     route = { name: 'opds' };
-    if (typeof window !== 'undefined') window.location.hash = '#/opds';
+    if (typeof window !== 'undefined' && window.location.hash !== '#/opds') {
+      window.history.replaceState(null, '', '#/opds');
+    }
   }
 
   function navigateRead(bookId: string) {
     route = { name: 'read', bookId };
     if (typeof window !== 'undefined') {
-      window.location.hash = `#/read/${encodeURIComponent(bookId)}`;
+      const targetHash = `#/read/${encodeURIComponent(bookId)}`;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ reader: true }, '', targetHash);
+        pushedReaderFromApp = true;
+      }
+    }
+  }
+
+  function navigateBackFromReader() {
+    if (typeof window !== 'undefined' && pushedReaderFromApp) {
+      pushedReaderFromApp = false;
+      window.history.back();
+      return;
+    }
+    route = { name: 'library' };
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', '#/');
     }
   }
 
   onMount(() => {
-    const onHashChange = () => {
-      route = parseRoute();
+    const syncRoute = () => {
+      const next = parseRoute();
+      if (next.name !== 'read') {
+        pushedReaderFromApp = false;
+      }
+      route = next;
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
   });
 </script>
 
@@ -59,7 +88,7 @@
       <Icon name="loader" class="h-7 w-7 animate-spin" />
     </div>
   {:then { default: ReaderView }}
-    <ReaderView bookId={route.bookId} onBack={navigateLibrary} />
+    <ReaderView bookId={route.bookId} onBack={navigateBackFromReader} />
   {/await}
 {:else}
   <div class="flex min-h-dvh flex-col bg-[var(--ui-bg)] text-[var(--ui-text)]">
