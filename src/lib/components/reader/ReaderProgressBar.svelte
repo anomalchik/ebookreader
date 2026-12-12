@@ -51,7 +51,9 @@
 
 <!-- Subtle always-visible bottom reading status strip -->
 {#if !toolbarVisible}
-  <div class="safe-bottom pointer-events-none fixed right-0 bottom-0 left-0 z-20 px-4 pb-1.5">
+  <div
+    class="safe-bottom pointer-events-none fixed right-0 bottom-0 left-0 z-20 bg-[var(--page-bg)] px-4 pt-1.5 pb-1.5"
+  >
     <div class="mx-auto max-w-3xl space-y-1">
       <div class="flex items-center justify-end text-[10px] leading-none text-[var(--page-muted)] tabular-nums">
         <span>

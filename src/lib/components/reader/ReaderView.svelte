@@ -1113,7 +1113,7 @@
         bind:this={scrollEl}
         onscroll={handleScroll}
         onclick={handleContentClick}
-        class="flex-1 overflow-y-auto scroll-smooth"
+        class="mb-7 flex-1 overflow-y-auto scroll-smooth"
       >
         <div
           class="mx-auto max-w-[780px]"
