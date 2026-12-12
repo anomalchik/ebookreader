@@ -13,7 +13,7 @@
   <div
     role="status"
     aria-live="polite"
-    class="fixed right-4 bottom-20 left-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-3 text-sm text-[var(--ui-text)] shadow-[var(--ui-shadow)] md:bottom-6"
+    class="fixed right-4 bottom-15 left-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-3 text-sm text-[var(--ui-text)] shadow-[var(--ui-shadow)] md:bottom-6"
   >
     <div class="flex items-center gap-2.5">
       {#if pwaState.needRefresh}

@@ -148,7 +148,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="safe-x mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:pb-10">
+    <main class="safe-x mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-18 md:pb-10">
       {#if route.name === 'library'}
         <LibraryView onOpenBook={navigateRead} />
       {:else}
@@ -167,28 +167,28 @@
       aria-label={t('nav.mobileAria')}
       class="safe-bottom fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--ui-border)] bg-[var(--ui-surface)]/95 backdrop-blur md:hidden"
     >
-      <div class="grid h-16 grid-cols-2">
+      <div class="grid h-12 grid-cols-2">
         <button
           type="button"
           onclick={navigateLibrary}
-          class="flex flex-col items-center justify-center gap-1 text-xs font-medium transition {route.name ===
+          class="flex items-center justify-center gap-2 text-xs font-medium transition {route.name ===
           'library'
             ? 'text-[var(--ui-accent)]'
             : 'text-[var(--ui-text-muted)]'}"
         >
-          <Icon name="library" class="h-5 w-5" />
+          <Icon name="library" class="h-4 w-4" />
           <span>{t('nav.library')}</span>
         </button>
 
         <button
           type="button"
           onclick={navigateOpds}
-          class="flex flex-col items-center justify-center gap-1 text-xs font-medium transition {route.name ===
+          class="flex items-center justify-center gap-2 text-xs font-medium transition {route.name ===
           'opds'
             ? 'text-[var(--ui-accent)]'
             : 'text-[var(--ui-text-muted)]'}"
         >
-          <Icon name="globe" class="h-5 w-5" />
+          <Icon name="globe" class="h-4 w-4" />
           <span>{t('nav.opds')}</span>
         </button>
       </div>

@@ -11,6 +11,7 @@ import {
   PAGE_THEMES,
   SETTINGS_STORAGE_KEY,
   applyUiThemeToDocument,
+  getDefaultFontSize,
   loadSettings,
   settingsStore,
 } from '$lib/storage/settingsStore.svelte';
@@ -61,6 +62,13 @@ describe('settingsStore', () => {
 
   it('contains all 6 required page themes', () => {
     expect(PAGE_THEMES).toEqual(['follow-ui', 'sepia', 'gray', 'grass', 'cherry', 'sky']);
+  });
+
+  it('uses 16px default font size on mobile and 18px on desktop', () => {
+    expect(getDefaultFontSize(390, true)).toBe(16);
+    expect(getDefaultFontSize(390, false)).toBe(16);
+    expect(getDefaultFontSize(1280, true)).toBe(16);
+    expect(getDefaultFontSize(1280, false)).toBe(18);
   });
 
   it('loads default settings when storage is empty or corrupted', () => {

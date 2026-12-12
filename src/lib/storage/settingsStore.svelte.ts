@@ -58,9 +58,21 @@ function detectPreferredUiTheme(): UiTheme {
   return 'light';
 }
 
+export function getDefaultFontSize(viewportWidth?: number, isCoarsePointer?: boolean): number {
+  const width =
+    viewportWidth ?? (typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const coarse =
+    isCoarsePointer ??
+    (typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches);
+  return width < 768 || coarse ? 16 : 18;
+}
+
 export function loadSettings(): ReaderSettings {
   const fallback: ReaderSettings = {
     ...DEFAULT_SETTINGS,
+    fontSize: getDefaultFontSize(),
     uiTheme: detectPreferredUiTheme(),
   };
 
@@ -140,6 +152,7 @@ class SettingsStore {
   reset(): void {
     const next: ReaderSettings = {
       ...DEFAULT_SETTINGS,
+      fontSize: getDefaultFontSize(),
       uiTheme: this.state.uiTheme,
     };
     Object.assign(this.state, next);

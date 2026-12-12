@@ -1105,7 +1105,7 @@
 
     <!-- Jump-Back Snackbar (after clicking internal anchor / TOC / bookmark) -->
     {#if returnLocator}
-      <div class="fixed bottom-24 left-1/2 z-30 -translate-x-1/2">
+      <div class="fixed bottom-16 left-1/2 z-30 -translate-x-1/2">
         <button
           type="button"
           onclick={() => void handleJumpBack()}
