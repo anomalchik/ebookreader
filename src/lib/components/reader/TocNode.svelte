@@ -21,8 +21,8 @@
         onclick={() => onSelect(item)}
         style="padding-left: {12 + depth * 16}px;"
         class="flex w-full items-center rounded-xl py-2.5 pr-3 text-left text-sm transition {isActive
-          ? 'bg-[var(--ui-accent-soft)] font-semibold text-[var(--ui-accent)]'
-          : 'text-[var(--ui-text)] hover:bg-[var(--ui-surface-elevated)]'}"
+          ? 'bg-[var(--page-selection)] font-semibold text-[var(--page-accent)]'
+          : 'text-[var(--page-text)] hover:bg-[var(--page-chrome-surface)]'}"
       >
         <span class="line-clamp-2 leading-snug">{item.title}</span>
       </button>

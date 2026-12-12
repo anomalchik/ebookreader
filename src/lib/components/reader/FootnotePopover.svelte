@@ -23,15 +23,15 @@
       role="dialog"
       aria-modal="true"
       aria-label={t('reader.footnoteTitle')}
-      class="safe-bottom relative z-10 max-h-[65dvh] w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)] shadow-2xl"
+      class="safe-bottom relative z-10 max-h-[65dvh] w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--page-chrome-border)] bg-[var(--page-chrome-bg)] text-[var(--page-text)] shadow-2xl"
     >
-      <div class="flex items-center justify-between border-b border-[var(--ui-border)] px-4 py-3">
+      <div class="flex items-center justify-between border-b border-[var(--page-chrome-border)] px-4 py-3">
         <h3 class="text-sm font-semibold">{t('reader.footnoteTitle')}</h3>
         <button
           type="button"
           onclick={onClose}
           aria-label={t('pwa.close')}
-          class="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ui-text-muted)] transition hover:bg-[var(--ui-surface-elevated)] hover:text-[var(--ui-text)]"
+          class="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--page-muted)] transition hover:bg-[var(--page-chrome-surface)] hover:text-[var(--page-text)]"
         >
           <Icon name="x" class="h-4 w-4" />
         </button>
