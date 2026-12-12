@@ -15,16 +15,58 @@ class PwaState {
   needRefresh = $state(false);
   offlineReady = $state(false);
   private registration: ServiceWorkerRegistration | null = null;
+  private initialized = false;
   private refreshing = false;
+
+  private trackInstalling(worker: ServiceWorker | null): void {
+    if (!worker) return;
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed') {
+        if (navigator.serviceWorker.controller) {
+          this.needRefresh = true;
+        } else {
+          this.offlineReady = true;
+        }
+      }
+    });
+  }
+
+  private register(): void {
+    navigator.serviceWorker
+      .register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then((reg) => {
+        this.registration = reg;
+
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          this.needRefresh = true;
+        }
+
+        if (reg.installing) {
+          this.trackInstalling(reg.installing);
+        }
+
+        reg.addEventListener('updatefound', () => {
+          this.trackInstalling(reg.installing);
+        });
+
+        // Proactively check for a newer build right after launch
+        void reg.update().catch(() => {});
+      })
+      .catch(() => {
+        // Ignore SW registration failures in unsupported contexts
+      });
+  }
 
   init(): void {
     if (
+      this.initialized ||
       !import.meta.env.PROD ||
       typeof window === 'undefined' ||
       !('serviceWorker' in navigator)
     ) {
       return;
     }
+    this.initialized = true;
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (this.refreshing) return;
@@ -42,34 +84,14 @@ class PwaState {
       }
     });
 
-    window.addEventListener('load', () => {
-      navigator.serviceWorker
-        .register('./sw.js', { scope: './', updateViaCache: 'none' })
-        .then((reg) => {
-          this.registration = reg;
+    window.addEventListener('focus', checkForUpdates);
 
-          if (reg.waiting && navigator.serviceWorker.controller) {
-            this.needRefresh = true;
-          }
-
-          reg.addEventListener('updatefound', () => {
-            const installing = reg.installing;
-            if (!installing) return;
-            installing.addEventListener('statechange', () => {
-              if (installing.state === 'installed') {
-                if (navigator.serviceWorker.controller) {
-                  this.needRefresh = true;
-                } else {
-                  this.offlineReady = true;
-                }
-              }
-            });
-          });
-        })
-        .catch(() => {
-          // Ignore SW registration failures in unsupported contexts
-        });
-    });
+    // Since App mounts after async initLocale(), window 'load' may already have fired!
+    if (document.readyState === 'complete') {
+      this.register();
+    } else {
+      window.addEventListener('load', () => this.register(), { once: true });
+    }
   }
 
   async updateServiceWorker(): Promise<void> {
