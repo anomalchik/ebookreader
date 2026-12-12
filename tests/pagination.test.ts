@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createLocator } from '$lib/core/book/locator';
 import type { ChapterRef } from '$lib/core/book/types';
-import { BookPageEstimator } from '$lib/reader/paginationEngine';
+import { BookPageEstimator, extractExcerptAtLocator } from '$lib/reader/paginationEngine';
 
 const sampleChapters: ChapterRef[] = [
   { index: 0, id: 'c0', title: 'Глава 1', href: 'c0.xhtml', charLength: 3000 },
@@ -36,5 +37,17 @@ describe('BookPageEstimator', () => {
     expect(estimator.resolveGlobalPage(1)).toEqual({ chapterIndex: 0, chapterPageRatio: 0 });
     expect(estimator.resolveGlobalPage(4)).toEqual({ chapterIndex: 1, chapterPageRatio: 0 });
     expect(estimator.resolveGlobalPage(12)).toEqual({ chapterIndex: 2, chapterPageRatio: 1 });
+  });
+
+  it('extracts bookmark excerpt starting from exact charOffset inside a long paragraph', () => {
+    const el = document.createElement('article');
+    el.innerHTML =
+      '<p data-block-index="0">Начало длинного абзаца на первой странице. Продолжение абзаца на второй странице.</p>';
+
+    const excerptStart = extractExcerptAtLocator(el, createLocator(0, 0, 0));
+    expect(excerptStart.startsWith('Начало длинного')).toBe(true);
+
+    const excerptSecondPage = extractExcerptAtLocator(el, createLocator(0, 0, 43));
+    expect(excerptSecondPage.startsWith('Продолжение абзаца')).toBe(true);
   });
 });

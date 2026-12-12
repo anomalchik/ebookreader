@@ -14,9 +14,10 @@
   } from '$lib/reader/inputController';
   import {
     BookPageEstimator,
-    buildPageBlockMap,
-    extractExcerptAroundBlock,
+    buildPageLocatorMap,
+    extractExcerptAtLocator,
     findPageIndexForElement,
+    findPageIndexForLocator,
     findVisibleBlockScroll,
     type BookPageMetrics,
   } from '$lib/reader/paginationEngine';
@@ -99,8 +100,10 @@
   let touchCancelled = false;
   let lastTouchHandledAt = 0;
 
-  // Cached pageIndex -> first blockIndex map for O(1) zero-reflow page flips
-  let pageBlockMap = new Map<number, number>();
+  // Cached pageIndex -> exact BookLocator map for O(1) zero-reflow page flips
+  let pageLocatorMap = new Map<number, BookLocator>();
+  // Cached bookmarkId -> exact pageIndex in current chapter (prevents multi-page bookmark bleed)
+  let bookmarkPageMap = $state<Map<string, number>>(new Map());
 
   // Desktop mouse wheel pagination cooldown
   let lastWheelFlipAt = 0;
@@ -164,14 +167,43 @@
         : currentChapterIndex < book.chapters.length - 1,
   );
 
-  // Check if there's already a bookmark at the current reading position
-  const currentPageBookmark = $derived(
-    bookmarks.find(
-      (bm) =>
-        bm.locator.chapterIndex === currentLocator.chapterIndex &&
-        Math.abs(bm.locator.blockIndex - currentLocator.blockIndex) <= 1,
-    ) ?? null,
-  );
+  function rebuildBookmarkPageMap() {
+    const next = new Map<string, number>();
+    if (
+      settingsStore.state.readingMode === 'paginated' &&
+      contentEl &&
+      stride > 0 &&
+      chapterPageCount > 0
+    ) {
+      const maxPage = Math.max(0, chapterPageCount - 1);
+      for (const bm of bookmarks) {
+        if (bm.locator.chapterIndex === currentChapterIndex) {
+          next.set(bm.id, findPageIndexForLocator(contentEl, bm.locator, stride, maxPage));
+        }
+      }
+    }
+    bookmarkPageMap = next;
+  }
+
+  // Exact single-page bookmark match (never bleeds across adjacent pages)
+  const currentPageBookmark = $derived.by(() => {
+    if (settingsStore.state.readingMode === 'paginated') {
+      return (
+        bookmarks.find(
+          (bm) =>
+            bm.locator.chapterIndex === currentChapterIndex &&
+            bookmarkPageMap.get(bm.id) === chapterPageIndex,
+        ) ?? null
+      );
+    }
+    return (
+      bookmarks.find(
+        (bm) =>
+          bm.locator.chapterIndex === currentLocator.chapterIndex &&
+          bm.locator.blockIndex === currentLocator.blockIndex,
+      ) ?? null
+    );
+  });
 
   const bookmarkCountLabel = $derived(
     bookmarks.length > 99 ? '99+' : String(bookmarks.length),
@@ -316,21 +348,28 @@
           ? findPageIndexForElement(contentEl, anchorEl, currentStride, computedPages - 1)
           : 0;
       } else if (options.locator && options.locator.chapterIndex === currentChapterIndex) {
-        const blockEl = contentEl.querySelector<HTMLElement>(
-          `[data-block-index="${options.locator.blockIndex}"]`,
+        nextPage = findPageIndexForLocator(
+          contentEl,
+          options.locator,
+          currentStride,
+          computedPages - 1,
         );
-        nextPage = blockEl
-          ? findPageIndexForElement(contentEl, blockEl, currentStride, computedPages - 1)
-          : 0;
       }
 
       chapterPageIndex = Math.min(Math.max(0, nextPage), computedPages - 1);
       applyPaginatedOffset(chapterPageIndex);
 
       if (contentEl) {
-        pageBlockMap = buildPageBlockMap(contentEl, currentStride, pageWidth, computedPages);
-        const blockIdx = pageBlockMap.get(chapterPageIndex) ?? 0;
-        currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
+        pageLocatorMap = buildPageLocatorMap(
+          contentEl,
+          currentStride,
+          pageWidth,
+          computedPages,
+          currentChapterIndex,
+        );
+        currentLocator =
+          pageLocatorMap.get(chapterPageIndex) ?? createLocator(currentChapterIndex, 0, 0);
+        rebuildBookmarkPageMap();
       }
       updateMetrics();
       scheduleSaveProgress(false);
@@ -406,8 +445,7 @@
     if (chapterPageIndex < chapterPageCount - 1) {
       chapterPageIndex += 1;
       applyPaginatedOffset(chapterPageIndex);
-      const blockIdx = pageBlockMap.get(chapterPageIndex) ?? currentLocator.blockIndex;
-      currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
+      currentLocator = pageLocatorMap.get(chapterPageIndex) ?? currentLocator;
       updateMetrics();
       scheduleSaveProgress(false);
     } else if (currentChapterIndex < book.chapters.length - 1) {
@@ -427,8 +465,8 @@
     if (chapterPageIndex > 0) {
       chapterPageIndex -= 1;
       applyPaginatedOffset(chapterPageIndex);
-      const blockIdx = pageBlockMap.get(chapterPageIndex) ?? 0;
-      currentLocator = createLocator(currentChapterIndex, blockIdx, 0);
+      currentLocator =
+        pageLocatorMap.get(chapterPageIndex) ?? createLocator(currentChapterIndex, 0, 0);
       updateMetrics();
       scheduleSaveProgress(false);
     } else if (currentChapterIndex > 0) {
@@ -457,6 +495,7 @@
 
   async function refreshBookmarks() {
     bookmarks = await listBookmarks(bookId);
+    rebuildBookmarkPageMap();
   }
 
   async function handleToggleBookmark() {
@@ -470,7 +509,7 @@
     }
 
     const excerpt = contentEl
-      ? extractExcerptAroundBlock(contentEl, currentLocator.blockIndex)
+      ? extractExcerptAtLocator(contentEl, currentLocator)
       : '';
     await addBookmark({
       bookId: book.id,
@@ -486,7 +525,7 @@
   async function handleAddCurrentBookmarkFromDrawer() {
     if (!book || !chapter) return;
     const excerpt = contentEl
-      ? extractExcerptAroundBlock(contentEl, currentLocator.blockIndex)
+      ? extractExcerptAtLocator(contentEl, currentLocator)
       : '';
     await addBookmark({
       bookId: book.id,

@@ -1,4 +1,4 @@
-import type { BookLocator } from '$lib/core/book/locator';
+import { createLocator, type BookLocator } from '$lib/core/book/locator';
 import type { ChapterRef } from '$lib/core/book/types';
 
 export interface BookPageMetrics {
@@ -116,14 +116,114 @@ export class BookPageEstimator {
   }
 }
 
-export function buildPageBlockMap(
+interface TextSegment {
+  node: Text;
+  start: number;
+  end: number;
+}
+
+function collectTextSegments(el: Element): { segments: TextSegment[]; totalLength: number } {
+  const segments: TextSegment[] = [];
+  let offset = 0;
+
+  const walk = (node: Node) => {
+    if (node.nodeType === 3 /* TEXT_NODE */) {
+      const textNode = node as Text;
+      const len = textNode.data.length;
+      if (len > 0) {
+        segments.push({ node: textNode, start: offset, end: offset + len });
+        offset += len;
+      }
+      return;
+    }
+    for (const child of Array.from(node.childNodes)) {
+      walk(child);
+    }
+  };
+
+  walk(el);
+  return { segments, totalLength: offset };
+}
+
+function getCharRectLeft(
+  segments: TextSegment[],
+  charOffset: number,
+  contentLeft: number,
+): number | null {
+  if (segments.length === 0) return null;
+  const clamped = Math.max(0, charOffset);
+  let targetSeg = segments[segments.length - 1];
+  for (const seg of segments) {
+    if (clamped < seg.end) {
+      targetSeg = seg;
+      break;
+    }
+  }
+
+  const localStart = Math.min(Math.max(0, clamped - targetSeg.start), Math.max(0, targetSeg.node.data.length - 1));
+  const localEnd = Math.min(targetSeg.node.data.length, localStart + 1);
+
+  try {
+    const range = document.createRange();
+    range.setStart(targetSeg.node, localStart);
+    range.setEnd(targetSeg.node, localEnd);
+    const rects = range.getClientRects();
+    const rect = rects.length > 0 ? rects[0] : range.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return null;
+    return rect.left - contentLeft;
+  } catch {
+    return null;
+  }
+}
+
+function findFirstCharOffsetOnPage(
+  el: Element,
+  contentLeft: number,
+  pageStart: number,
+): number {
+  const { segments, totalLength } = collectTextSegments(el);
+  if (totalLength <= 1) return 0;
+
+  let lo = 0;
+  let hi = totalLength - 1;
+  let best = 0;
+
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const relLeft = getCharRectLeft(segments, mid, contentLeft);
+    if (relLeft === null) {
+      lo = mid + 1;
+      continue;
+    }
+    if (relLeft < pageStart - 2) {
+      lo = mid + 1;
+    } else {
+      best = mid;
+      hi = mid - 1;
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Builds an exact `pageIndex -> BookLocator` map for every page in the current chapter.
+ * - Prefers the first block that starts on page `p` (`charOffset = 0`).
+ * - If page `p` is occupied by the continuation of a long multi-page paragraph,
+ *   computes the exact `charOffset` of the first visible character on page `p` via binary search
+ *   over DOM Range rects so restoring progress or jumping to a bookmark always lands on the exact page.
+ */
+export function buildPageLocatorMap(
   contentEl: HTMLElement,
   stride: number,
   pageWidth: number,
   pageCount: number,
-): Map<number, number> {
-  const map = new Map<number, number>();
-  if (stride <= 0 || pageCount <= 0) return map;
+  chapterIndex: number,
+): Map<number, BookLocator> {
+  const exactStarts = new Map<number, BookLocator>();
+  const continuations = new Map<number, { el: HTMLElement; blockIndex: number }>();
+
+  if (stride <= 0 || pageCount <= 0) return exactStarts;
 
   const contentLeft = contentEl.getBoundingClientRect().left;
   const blocks = contentEl.querySelectorAll<HTMLElement>('[data-block-index]');
@@ -135,49 +235,53 @@ export function buildPageBlockMap(
     const idx = Number(el.dataset.blockIndex ?? 0);
     if (!Number.isFinite(idx)) continue;
 
-    const relLeft = Math.max(0, rect.left - contentLeft);
+    const clientRects = el.getClientRects();
+    const firstRect = clientRects.length > 0 ? clientRects[0] : rect;
+    const relLeft = Math.max(0, firstRect.left - contentLeft);
     const relRight = Math.max(relLeft, rect.right - contentLeft);
-    const startPage = Math.min(pageCount - 1, Math.floor((relLeft + 4) / stride));
+
+    const startPage = Math.min(pageCount - 1, Math.floor((relLeft + 2) / stride));
     const endPage = Math.min(pageCount - 1, Math.floor(Math.max(0, relRight - 4) / stride));
 
-    for (let p = startPage; p <= endPage; p++) {
-      if (!map.has(p)) {
+    if (!exactStarts.has(startPage)) {
+      exactStarts.set(startPage, createLocator(chapterIndex, idx, 0));
+    }
+
+    for (let p = startPage + 1; p <= endPage; p++) {
+      if (!exactStarts.has(p) && !continuations.has(p)) {
         const pageStart = p * stride;
         const pageEnd = pageStart + pageWidth;
         if (relRight > pageStart + 4 && relLeft < pageEnd - 4) {
-          map.set(p, idx);
+          continuations.set(p, { el, blockIndex: idx });
         }
       }
     }
   }
 
-  return map;
-}
+  const result = new Map<number, BookLocator>();
+  let lastValid = createLocator(chapterIndex, 0, 0);
 
-export function findVisibleBlockPaginated(
-  contentEl: HTMLElement,
-  pageIndex: number,
-  stride: number,
-  pageWidth: number,
-  chapterIndex: number,
-): BookLocator {
-  const contentLeft = contentEl.getBoundingClientRect().left;
-  const pageStart = pageIndex * stride;
-  const pageEnd = pageStart + pageWidth;
-  const blocks = contentEl.querySelectorAll<HTMLElement>('[data-block-index]');
-
-  for (const el of blocks) {
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 && rect.height === 0) continue;
-    const relLeft = rect.left - contentLeft;
-    const relRight = rect.right - contentLeft;
-    if (relRight > pageStart + 4 && relLeft < pageEnd - 4) {
-      const idx = Number(el.dataset.blockIndex ?? 0);
-      return { chapterIndex, blockIndex: Number.isFinite(idx) ? idx : 0, charOffset: 0 };
+  for (let p = 0; p < pageCount; p++) {
+    const started = exactStarts.get(p);
+    if (started) {
+      result.set(p, started);
+      lastValid = started;
+      continue;
     }
+
+    const cont = continuations.get(p);
+    if (cont) {
+      const charOffset = findFirstCharOffsetOnPage(cont.el, contentLeft, p * stride);
+      const loc = createLocator(chapterIndex, cont.blockIndex, charOffset);
+      result.set(p, loc);
+      lastValid = loc;
+      continue;
+    }
+
+    result.set(p, lastValid);
   }
 
-  return { chapterIndex, blockIndex: 0, charOffset: 0 };
+  return result;
 }
 
 export function findVisibleBlockScroll(
@@ -207,20 +311,48 @@ export function findPageIndexForElement(
 ): number {
   if (stride <= 0) return 0;
   const contentRect = contentEl.getBoundingClientRect();
-  const targetRect = targetEl.getBoundingClientRect();
+  const rects = targetEl.getClientRects();
+  const targetRect = rects.length > 0 ? rects[0] : targetEl.getBoundingClientRect();
   const relativeLeft = targetRect.left - contentRect.left;
   const pageIdx = Math.floor(Math.max(0, relativeLeft + 2) / stride);
   return Math.min(Math.max(0, pageIdx), maxPageIndex);
 }
 
-export function extractExcerptAroundBlock(contentEl: HTMLElement, blockIndex: number): string {
+export function findPageIndexForLocator(
+  contentEl: HTMLElement,
+  locator: BookLocator,
+  stride: number,
+  maxPageIndex: number,
+): number {
+  if (stride <= 0) return 0;
+  const blockEl = contentEl.querySelector<HTMLElement>(
+    `[data-block-index="${locator.blockIndex}"]`,
+  );
+  if (!blockEl) return 0;
+
+  if (locator.charOffset > 0) {
+    const contentLeft = contentEl.getBoundingClientRect().left;
+    const { segments } = collectTextSegments(blockEl);
+    const relLeft = getCharRectLeft(segments, locator.charOffset, contentLeft);
+    if (relLeft !== null) {
+      const pageIdx = Math.floor(Math.max(0, relLeft + 2) / stride);
+      return Math.min(Math.max(0, pageIdx), maxPageIndex);
+    }
+  }
+
+  return findPageIndexForElement(contentEl, blockEl, stride, maxPageIndex);
+}
+
+export function extractExcerptAtLocator(contentEl: HTMLElement, locator: BookLocator): string {
   const target =
-    contentEl.querySelector<HTMLElement>(`[data-block-index="${blockIndex}"]`) ??
+    contentEl.querySelector<HTMLElement>(`[data-block-index="${locator.blockIndex}"]`) ??
     contentEl.querySelector<HTMLElement>('[data-block-index]');
-  const text = (target?.textContent ?? contentEl.textContent ?? '')
-    .replace(/\u00AD/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const raw = (target?.textContent ?? contentEl.textContent ?? '').replace(/\u00AD/g, '');
+  const sliced =
+    locator.charOffset > 0 && locator.charOffset < raw.length
+      ? raw.slice(locator.charOffset)
+      : raw;
+  const text = sliced.replace(/\s+/g, ' ').trim();
   if (text.length <= 140) return text;
   return `${text.slice(0, 137).trimEnd()}…`;
 }
