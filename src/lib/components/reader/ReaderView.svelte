@@ -917,17 +917,13 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-0.5">
-          <!-- Quick Bookmark Toggle -->
+          <!-- Bookmarks (Icon + Count) -->
           <button
             type="button"
-            onclick={() => void handleToggleBookmark()}
-            oncontextmenu={(e) => {
-              e.preventDefault();
-              bookmarksOpen = true;
-            }}
-            aria-label={currentPageBookmark ? t('reader.bookmarkRemove') : t('reader.bookmarkAdd')}
-            title={currentPageBookmark ? t('reader.bookmarkRemove') : t('reader.bookmarkAdd')}
-            class="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--ui-surface-elevated)] {currentPageBookmark
+            onclick={() => (bookmarksOpen = true)}
+            aria-label={t('reader.bookmarks')}
+            title={t('reader.bookmarks')}
+            class="flex h-10 items-center justify-center gap-1 rounded-xl px-2.5 transition hover:bg-[var(--ui-surface-elevated)] {currentPageBookmark
               ? 'text-[var(--ui-accent)]'
               : 'text-[var(--ui-text)]'}"
           >
@@ -936,17 +932,7 @@
             {:else}
               <Icon name="bookmark" class="h-5 w-5" />
             {/if}
-          </button>
-
-          <!-- Open Bookmarks List -->
-          <button
-            type="button"
-            onclick={() => (bookmarksOpen = true)}
-            aria-label={t('reader.bookmarks')}
-            title={t('reader.bookmarks')}
-            class="relative flex h-10 items-center justify-center rounded-xl px-2 text-xs font-semibold text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
-          >
-            <span>{bookmarks.length}</span>
+            <span class="text-xs font-semibold tabular-nums">{bookmarks.length}</span>
           </button>
 
           <!-- UI Light/Dark Toggle -->
