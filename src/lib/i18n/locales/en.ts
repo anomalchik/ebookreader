@@ -5,7 +5,7 @@ export const en: Record<MessageKey, string> = {
   'app.title': 'EbookReader',
   'app.tagline': 'Local EPUB & FB2 Reader',
   'nav.library': 'Library',
-  'nav.opds': 'OPDS Catalogs',
+  'nav.opds': 'OPDS',
   'nav.settings': 'Settings',
   'nav.mainAria': 'Main navigation',
   'nav.mobileAria': 'Mobile navigation',
@@ -55,7 +55,7 @@ export const en: Record<MessageKey, string> = {
   'library.storageSummary': 'Books: {count} • Files size: {size}',
   'library.storageQuota': 'Browser cache: {used} of {quota}',
   'library.chaptersCount': 'Chapters: {count}',
-  'opds.title': 'OPDS Catalogs',
+  'opds.title': 'OPDS',
   'opds.emptyTitle': 'No catalogs added yet',
   'opds.emptyDescription':
     'Connect OPDS catalogs to browse and download books to your device. Supports direct requests and optional CORS proxy.',
