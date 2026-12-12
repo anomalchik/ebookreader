@@ -1,6 +1,6 @@
 export const ru = {
-  'app.name': 'webfolio',
-  'app.title': 'webfolio',
+  'app.name': 'EbookReader',
+  'app.title': 'EbookReader',
   'app.tagline': 'Локальная читалка EPUB и FB2',
   'nav.library': 'Библиотека',
   'nav.opds': 'OPDS-каталоги',

@@ -34,7 +34,7 @@ describe('i18n (RU + EN + System Locale Detection)', () => {
   it('returns localized strings for both Russian and English', () => {
     setLocale('ru', false);
     expect(getLocale()).toBe('ru');
-    expect(t('app.name')).toBe('webfolio');
+    expect(t('app.name')).toBe('EbookReader');
     expect(t('pageTheme.grass')).toBe('Трава');
     expect(t('pageTheme.cherry')).toBe('Вишня');
     expect(t('pageTheme.sky')).toBe('Легкий голубой');
@@ -42,7 +42,7 @@ describe('i18n (RU + EN + System Locale Detection)', () => {
 
     setLocale('en', false);
     expect(getLocale()).toBe('en');
-    expect(t('app.name')).toBe('webfolio');
+    expect(t('app.name')).toBe('EbookReader');
     expect(t('pageTheme.grass')).toBe('Grass');
     expect(t('pageTheme.cherry')).toBe('Cherry');
     expect(t('pageTheme.sky')).toBe('Light blue');
