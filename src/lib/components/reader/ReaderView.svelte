@@ -30,6 +30,7 @@
   } from '$lib/storage/progressRepository';
   import {
     applyUiThemeToDocument,
+    getPageThemeBarColor,
     setSystemBarsColor,
     settingsStore,
     type FontFamily,
@@ -70,7 +71,6 @@
 
   let bookmarks = $state<BookmarkRecord[]>([]);
 
-  let readerRootEl: HTMLDivElement | undefined = $state();
   let viewportEl: HTMLDivElement | undefined = $state();
   let pageFrameEl: HTMLDivElement | undefined = $state();
   let contentEl: HTMLElement | undefined = $state();
@@ -188,7 +188,19 @@
   // Apply horizontal page offset via native scrollLeft — ZERO style mutation on <article>
   function applyPaginatedOffset(pageIdx: number) {
     if (pageFrameEl) {
+      pageFrameEl.scrollTop = 0;
       pageFrameEl.scrollLeft = pageIdx * stride;
+    }
+  }
+
+  function handlePaginatedFrameScroll() {
+    if (!pageFrameEl || settingsStore.state.readingMode !== 'paginated') return;
+    if (pageFrameEl.scrollTop !== 0) {
+      pageFrameEl.scrollTop = 0;
+    }
+    const expectedLeft = chapterPageIndex * stride;
+    if (Math.abs(pageFrameEl.scrollLeft - expectedLeft) > 1) {
+      pageFrameEl.scrollLeft = expectedLeft;
     }
   }
 
@@ -236,16 +248,12 @@
   }
 
   function syncThemeColorMeta() {
-    if (typeof document === 'undefined' || !readerRootEl) return;
-    const styles = getComputedStyle(readerRootEl);
-    const barColor = styles
-      .getPropertyValue(toolbarVisible ? '--page-chrome-bg' : '--page-bg')
-      .trim();
-    const isDarkPage =
-      settingsStore.state.pageTheme === 'follow-ui' && settingsStore.state.uiTheme === 'dark';
-    if (barColor) {
-      setSystemBarsColor(barColor, isDarkPage);
-    }
+    const { color, isDark } = getPageThemeBarColor(
+      settingsStore.state.pageTheme,
+      settingsStore.state.uiTheme,
+      toolbarVisible,
+    );
+    setSystemBarsColor(color, isDark);
   }
 
   async function measureAndRestore(
@@ -851,16 +859,14 @@
     });
   });
 
-  // Sync system status bar & navbar color on theme/toolbar/root changes
+  // Sync system status bar & navbar color immediately on theme/toolbar change
   $effect(() => {
-    const _themeDeps = [
-      readerRootEl,
-      settingsStore.state.uiTheme,
+    const { color, isDark } = getPageThemeBarColor(
       settingsStore.state.pageTheme,
+      settingsStore.state.uiTheme,
       toolbarVisible,
-    ];
-    void _themeDeps;
-    requestAnimationFrame(() => syncThemeColorMeta());
+    );
+    setSystemBarsColor(color, isDark);
   });
 
   // Sync Screen Wake Lock with setting
@@ -919,9 +925,8 @@
 </svelte:head>
 
 <div
-  bind:this={readerRootEl}
   data-page-theme={settingsStore.state.pageTheme}
-  class="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)] select-text"
+  class="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-[var(--page-bg)] text-[var(--page-text)] select-text"
 >
   <!-- Top Reader Toolbar -->
   {#if toolbarVisible}
@@ -1068,7 +1073,7 @@
         ontouchstart={handleTouchStart}
         ontouchend={handleTouchEnd}
         onwheel={handleWheel}
-        class="relative flex flex-1 touch-pan-y items-center justify-center overflow-hidden pt-2 pb-12"
+        class="relative flex flex-1 touch-none items-center justify-center overflow-hidden overscroll-none pt-2 pb-12"
       >
         <!-- Desktop subtle edge hover controls -->
         {#if canPrev}
@@ -1087,7 +1092,8 @@
 
         <div
           bind:this={pageFrameEl}
-          class="overflow-hidden"
+          onscroll={handlePaginatedFrameScroll}
+          class="overflow-hidden overscroll-none"
           style="width: {pageWidth}px; height: {pageHeight}px; contain: strict;"
         >
           <article

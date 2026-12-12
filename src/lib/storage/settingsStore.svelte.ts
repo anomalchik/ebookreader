@@ -112,16 +112,51 @@ export function loadSettings(): ReaderSettings {
   }
 }
 
+export function getPageThemeBarColor(
+  pageTheme: PageTheme,
+  uiTheme: UiTheme,
+  toolbarVisible: boolean,
+): { color: string; isDark: boolean } {
+  if (pageTheme === 'follow-ui') {
+    if (uiTheme === 'dark') {
+      return { color: toolbarVisible ? '#1b1b1f' : '#121214', isDark: true };
+    }
+    return { color: '#ffffff', isDark: false };
+  }
+
+  switch (pageTheme) {
+    case 'sepia':
+      return { color: toolbarVisible ? '#ede2c8' : '#f4ecd8', isDark: false };
+    case 'gray':
+      return { color: toolbarVisible ? '#dcdfe5' : '#e5e7eb', isDark: false };
+    case 'grass':
+      return { color: toolbarVisible ? '#dcecd9' : '#e8f3e8', isDark: false };
+    case 'cherry':
+      return { color: toolbarVisible ? '#f3dfe5' : '#f9ebef', isDark: false };
+    case 'sky':
+      return { color: toolbarVisible ? '#dceaf6' : '#e8f2fa', isDark: false };
+  }
+}
+
 export function setSystemBarsColor(color: string, isDark = false): void {
   if (typeof document === 'undefined') return;
-  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', color);
-  }
+
+  // Replace the <meta name="theme-color"> node so Android Edge / Chrome always
+  // triggers a native status-bar & browser-chrome color update.
+  const existingMetas = document.querySelectorAll('meta[name="theme-color"]');
+  existingMetas.forEach((el) => el.remove());
+  const nextMeta = document.createElement('meta');
+  nextMeta.name = 'theme-color';
+  nextMeta.content = color;
+  document.head.appendChild(nextMeta);
+
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (appleMeta) {
     appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
   }
+
+  // Sync root color-scheme and background so mobile navbar & safe-area bars match
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   document.documentElement.style.backgroundColor = color;
   if (document.body) {
     document.body.style.backgroundColor = color;
@@ -131,7 +166,6 @@ export function setSystemBarsColor(color: string, isDark = false): void {
 export function applyUiThemeToDocument(theme: UiTheme): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.uiTheme = theme;
-  // Match --ui-surface so both top status bar and bottom system navbar blend seamlessly
   const barColor = theme === 'dark' ? '#1b1b1f' : '#ffffff';
   setSystemBarsColor(barColor, theme === 'dark');
 }

@@ -144,6 +144,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  overscroll-behavior-y: none;
 }
 
 .safe-top {
@@ -180,6 +181,11 @@ body {
   margin-top: 0;
   margin-bottom: var(--reader-paragraph-spacing, 0.4em);
   text-indent: var(--reader-text-indent, 1.25em);
+}
+
+.reader-content > :last-child,
+.reader-content section:last-child > :last-child {
+  margin-bottom: 0;
 }
 
 .reader-content h1,
