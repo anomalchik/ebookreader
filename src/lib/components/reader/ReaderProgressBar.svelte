@@ -54,11 +54,11 @@
   <div class="pointer-events-none fixed right-0 bottom-0 left-0 z-20">
     <!-- Soft fade so scrolled text never shows half-clipped glyph tops -->
     <div
-      class="h-4 w-full"
+      class="h-2 w-full"
       style="background: linear-gradient(to bottom, transparent, var(--page-bg));"
     ></div>
-    <div class="safe-bottom bg-[var(--page-bg)] px-4">
-      <div class="mx-auto flex max-w-3xl items-center justify-end py-2 text-[11px] leading-none text-[var(--page-muted)] tabular-nums">
+    <div class="safe-bottom bg-[var(--page-bg)] px-3">
+      <div class="mx-auto flex max-w-3xl items-center justify-end py-1 text-[10px] leading-none text-[var(--page-muted)] tabular-nums">
         <span>
           {t('reader.pageOf', { current: currentPage, total: totalPages })} • {displayedPercent}%
         </span>
