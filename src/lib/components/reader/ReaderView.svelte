@@ -28,7 +28,12 @@
     saveProgress,
     updateBookmarkNote,
   } from '$lib/storage/progressRepository';
-  import { settingsStore, type FontFamily } from '$lib/storage/settingsStore.svelte';
+  import {
+    applyUiThemeToDocument,
+    setSystemBarsColor,
+    settingsStore,
+    type FontFamily,
+  } from '$lib/storage/settingsStore.svelte';
   import type { BookmarkRecord } from '$lib/storage/types';
   import AppearanceSheet from './AppearanceSheet.svelte';
   import BookmarksDrawer from './BookmarksDrawer.svelte';
@@ -65,6 +70,7 @@
 
   let bookmarks = $state<BookmarkRecord[]>([]);
 
+  let readerRootEl: HTMLDivElement | undefined = $state();
   let viewportEl: HTMLDivElement | undefined = $state();
   let pageFrameEl: HTMLDivElement | undefined = $state();
   let contentEl: HTMLElement | undefined = $state();
@@ -230,16 +236,15 @@
   }
 
   function syncThemeColorMeta() {
-    if (typeof document === 'undefined' || !viewportEl) return;
-    const root = viewportEl.closest<HTMLElement>('[data-page-theme]');
-    if (!root) return;
-    const styles = getComputedStyle(root);
-    const bg = styles
+    if (typeof document === 'undefined' || !readerRootEl) return;
+    const styles = getComputedStyle(readerRootEl);
+    const barColor = styles
       .getPropertyValue(toolbarVisible ? '--page-chrome-bg' : '--page-bg')
       .trim();
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && bg) {
-      meta.setAttribute('content', bg);
+    const isDarkPage =
+      settingsStore.state.pageTheme === 'follow-ui' && settingsStore.state.uiTheme === 'dark';
+    if (barColor) {
+      setSystemBarsColor(barColor, isDarkPage);
     }
   }
 
@@ -846,15 +851,16 @@
     });
   });
 
-  // Sync theme-color meta tag
+  // Sync system status bar & navbar color on theme/toolbar/root changes
   $effect(() => {
     const _themeDeps = [
+      readerRootEl,
       settingsStore.state.uiTheme,
       settingsStore.state.pageTheme,
       toolbarVisible,
     ];
     void _themeDeps;
-    syncThemeColorMeta();
+    requestAnimationFrame(() => syncThemeColorMeta());
   });
 
   // Sync Screen Wake Lock with setting
@@ -899,6 +905,7 @@
       wakeLockCtrl = null;
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onPageHide);
+      applyUiThemeToDocument(settingsStore.state.uiTheme);
     };
   });
 </script>
@@ -912,6 +919,7 @@
 </svelte:head>
 
 <div
+  bind:this={readerRootEl}
   data-page-theme={settingsStore.state.pageTheme}
   class="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)] select-text"
 >

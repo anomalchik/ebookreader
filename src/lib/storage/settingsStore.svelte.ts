@@ -112,13 +112,28 @@ export function loadSettings(): ReaderSettings {
   }
 }
 
+export function setSystemBarsColor(color: string, isDark = false): void {
+  if (typeof document === 'undefined') return;
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', color);
+  }
+  const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (appleMeta) {
+    appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+  }
+  document.documentElement.style.backgroundColor = color;
+  if (document.body) {
+    document.body.style.backgroundColor = color;
+  }
+}
+
 export function applyUiThemeToDocument(theme: UiTheme): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.uiTheme = theme;
-  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', theme === 'dark' ? '#121214' : '#ffffff');
-  }
+  // Match --ui-surface so both top status bar and bottom system navbar blend seamlessly
+  const barColor = theme === 'dark' ? '#1b1b1f' : '#ffffff';
+  setSystemBarsColor(barColor, theme === 'dark');
 }
 
 class SettingsStore {

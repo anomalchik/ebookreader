@@ -34,10 +34,12 @@
           ) {
             theme = 'dark';
           }
+          var barColor = theme === 'dark' ? '#1b1b1f' : '#ffffff';
           document.documentElement.dataset.uiTheme = theme;
+          document.documentElement.style.backgroundColor = barColor;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#121214' : '#ffffff');
+            meta.setAttribute('content', barColor);
           }
         } catch (e) {}
       })();
