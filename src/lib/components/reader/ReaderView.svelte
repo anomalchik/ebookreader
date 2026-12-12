@@ -5,6 +5,7 @@
   import type { ChapterContent, ParsedBook, TocItem } from '$lib/core/book/types';
   import { hyphenateHtml } from '$lib/core/hyphenation/hyphenator';
   import { t } from '$lib/i18n/index.svelte';
+  import { fullscreenStore } from '$lib/reader/fullscreen.svelte';
   import {
     classifyEdgeTapZone,
     detectHorizontalSwipe,
@@ -765,6 +766,15 @@
         event.preventDefault();
         tocOpen = true;
         break;
+      case 'f':
+      case 'F':
+      case 'а':
+      case 'А':
+        if (fullscreenStore.supported) {
+          event.preventDefault();
+          void fullscreenStore.toggle();
+        }
+        break;
       case 'Escape':
         toolbarVisible = !toolbarVisible;
         break;
@@ -996,6 +1006,19 @@
               </text>
             </svg>
           </button>
+
+          <!-- Fullscreen Toggle -->
+          {#if fullscreenStore.supported}
+            <button
+              type="button"
+              onclick={() => void fullscreenStore.toggle()}
+              aria-label={fullscreenStore.active ? t('fullscreen.exit') : t('fullscreen.enter')}
+              title={fullscreenStore.active ? t('fullscreen.exit') : t('fullscreen.enter')}
+              class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--page-text)] transition hover:bg-[var(--page-chrome-surface)]"
+            >
+              <Icon name={fullscreenStore.active ? 'minimize' : 'maximize'} class="h-5 w-5" />
+            </button>
+          {/if}
 
           <!-- Appearance / Typography Settings -->
           <button

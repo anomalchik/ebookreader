@@ -7,6 +7,8 @@ export const hi: Record<MessageKey, string> = {
   'nav.library': 'लाइब्रेरी',
   'nav.opds': 'OPDS',
   'nav.settings': 'सेटिंग्स',
+  'fullscreen.enter': 'फ़ुलस्क्रीन',
+  'fullscreen.exit': 'फ़ुलस्क्रीन से बाहर निकलें',
   'nav.mainAria': 'मुख्य नेविगेशन',
   'nav.mobileAria': 'मोबाइल नेविगेशन',
   'lang.switch': 'भाषा बदलें',

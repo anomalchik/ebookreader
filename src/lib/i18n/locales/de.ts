@@ -7,6 +7,8 @@ export const de: Record<MessageKey, string> = {
   'nav.library': 'Bibliothek',
   'nav.opds': 'OPDS',
   'nav.settings': 'Einstellungen',
+  'fullscreen.enter': 'Vollbild',
+  'fullscreen.exit': 'Vollbild beenden',
   'nav.mainAria': 'Hauptnavigation',
   'nav.mobileAria': 'Mobile Navigation',
   'lang.switch': 'Sprache wechseln',

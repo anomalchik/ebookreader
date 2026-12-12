@@ -7,6 +7,8 @@ export const sr: Record<MessageKey, string> = {
   'nav.library': 'Библиотека',
   'nav.opds': 'OPDS',
   'nav.settings': 'Подешавања',
+  'fullscreen.enter': 'Цео екран',
+  'fullscreen.exit': 'Изађи из целог екрана',
   'nav.mainAria': 'Главна навигација',
   'nav.mobileAria': 'Мобилна навигација',
   'lang.switch': 'Промени језик',

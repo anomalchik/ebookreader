@@ -5,6 +5,7 @@
   import SettingsDialog from '$lib/components/SettingsDialog.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { t } from '$lib/i18n/index.svelte';
+  import { fullscreenStore } from '$lib/reader/fullscreen.svelte';
 
   type RouteState =
     | { name: 'library' }
@@ -143,16 +144,30 @@
           </button>
         </nav>
 
-        <!-- Settings Button -->
-        <button
-          type="button"
-          onclick={() => (settingsOpen = true)}
-          aria-label={t('nav.settings')}
-          title={t('nav.settings')}
-          class="-mr-2 flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
-        >
-          <Icon name="sliders" class="h-5 w-5" />
-        </button>
+        <!-- Fullscreen & Settings Buttons -->
+        <div class="-mr-2 flex items-center gap-0.5">
+          {#if fullscreenStore.supported}
+            <button
+              type="button"
+              onclick={() => void fullscreenStore.toggle()}
+              aria-label={fullscreenStore.active ? t('fullscreen.exit') : t('fullscreen.enter')}
+              title={fullscreenStore.active ? t('fullscreen.exit') : t('fullscreen.enter')}
+              class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
+            >
+              <Icon name={fullscreenStore.active ? 'minimize' : 'maximize'} class="h-5 w-5" />
+            </button>
+          {/if}
+
+          <button
+            type="button"
+            onclick={() => (settingsOpen = true)}
+            aria-label={t('nav.settings')}
+            title={t('nav.settings')}
+            class="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ui-text)] transition hover:bg-[var(--ui-surface-elevated)]"
+          >
+            <Icon name="sliders" class="h-5 w-5" />
+          </button>
+        </div>
       </div>
     </header>
 

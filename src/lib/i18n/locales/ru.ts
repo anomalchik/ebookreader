@@ -5,6 +5,8 @@ export const ru = {
   'nav.library': 'Библиотека',
   'nav.opds': 'OPDS-каталоги',
   'nav.settings': 'Настройки',
+  'fullscreen.enter': 'На весь экран',
+  'fullscreen.exit': 'Выйти из полноэкранного режима',
   'nav.mainAria': 'Основная навигация',
   'nav.mobileAria': 'Мобильная навигация',
   'lang.switch': 'Сменить язык интерфейса',
