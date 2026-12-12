@@ -1,10 +1,13 @@
 import { getLocale } from '$lib/i18n/index.svelte';
+import type { Locale } from '$lib/i18n/types';
 
-export function formatBytes(bytes: number, locale = getLocale()): string {
+export function formatBytes(bytes: number, locale: Locale = getLocale()): string {
   const units =
-    locale === 'ru'
+    locale === 'ru' || locale === 'sr'
       ? (['Б', 'КБ', 'МБ', 'ГБ'] as const)
-      : (['B', 'KB', 'MB', 'GB'] as const);
+      : locale === 'fr'
+        ? (['o', 'Ko', 'Mo', 'Go'] as const)
+        : (['B', 'KB', 'MB', 'GB'] as const);
 
   if (!Number.isFinite(bytes) || bytes < 0) return `0 ${units[0]}`;
   if (bytes < 1024) return `${Math.round(bytes)} ${units[0]}`;

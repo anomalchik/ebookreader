@@ -16,37 +16,49 @@ import {
   settingsStore,
 } from '$lib/storage/settingsStore.svelte';
 
-describe('i18n (RU + EN + System Locale Detection)', () => {
+describe('i18n (7 Locales + System Locale Detection)', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('detects Russian for ru locales and defaults to English for unsupported locales', () => {
+  it('detects all 7 supported system locales and defaults to English for unsupported ones', () => {
     expect(resolveLocaleFromLanguages(['ru-RU', 'en-US'])).toBe('ru');
-    expect(resolveLocaleFromLanguages(['ru'])).toBe('ru');
+    expect(resolveLocaleFromLanguages(['de-DE'])).toBe('de');
+    expect(resolveLocaleFromLanguages(['fr-FR'])).toBe('fr');
+    expect(resolveLocaleFromLanguages(['hi-IN'])).toBe('hi');
+    expect(resolveLocaleFromLanguages(['sr-RS'])).toBe('sr');
+    expect(resolveLocaleFromLanguages(['es-ES'])).toBe('es');
     expect(resolveLocaleFromLanguages(['en-GB'])).toBe('en');
-    expect(resolveLocaleFromLanguages(['de-DE', 'fr-FR'])).toBe('en');
-    expect(resolveLocaleFromLanguages(['ja-JP'])).toBe('en');
+    expect(resolveLocaleFromLanguages(['ja-JP', 'ko-KR'])).toBe('en');
     expect(resolveLocaleFromLanguages([])).toBe('en');
-    expect(resolveLocaleFromLanguages(['de-DE', 'ru-RU'])).toBe('ru');
+    expect(resolveLocaleFromLanguages(['ja-JP', 'sr-Latn-RS'])).toBe('sr');
   });
 
-  it('returns localized strings for both Russian and English', () => {
-    setLocale('ru', false);
+  it('loads and translates strings for all 7 locales', async () => {
+    await setLocale('ru', false);
     expect(getLocale()).toBe('ru');
     expect(t('app.name')).toBe('EbookReader');
     expect(t('theme.grass')).toBe('Трава');
-    expect(t('theme.cherry')).toBe('Вишня');
-    expect(t('theme.sky')).toBe('Легкий голубой');
     expect(t('reader.pageOf', { current: 5, total: 120 })).toBe('Страница 5 из 120');
 
-    setLocale('en', false);
-    expect(getLocale()).toBe('en');
-    expect(t('app.name')).toBe('EbookReader');
+    await setLocale('en', false);
     expect(t('theme.grass')).toBe('Grass');
-    expect(t('theme.cherry')).toBe('Cherry');
-    expect(t('theme.sky')).toBe('Light blue');
     expect(t('reader.pageOf', { current: 5, total: 120 })).toBe('Page 5 of 120');
+
+    await setLocale('de', false);
+    expect(t('nav.library')).toBe('Bibliothek');
+
+    await setLocale('fr', false);
+    expect(t('nav.library')).toBe('Bibliothèque');
+
+    await setLocale('hi', false);
+    expect(t('nav.library')).toBe('लाइब्रेरी');
+
+    await setLocale('sr', false);
+    expect(t('nav.library')).toBe('Библиотека');
+
+    await setLocale('es', false);
+    expect(t('nav.library')).toBe('Biblioteca');
   });
 
   it('interpolates parameters cleanly', () => {

@@ -9,6 +9,7 @@ export const ru = {
   'nav.mobileAria': 'Мобильная навигация',
   'lang.switch': 'Сменить язык интерфейса',
   'lang.title': 'Язык интерфейса',
+  'lang.auto': 'Авто (язык системы)',
   'lang.ru': 'Русский',
   'lang.en': 'English',
   'theme.title': 'Тема',

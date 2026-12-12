@@ -1,7 +1,13 @@
 <script lang="ts">
   import Icon from '$lib/components/ui/Icon.svelte';
   import ThemePicker from '$lib/components/ui/ThemePicker.svelte';
-  import { getLocale, setLocale, t } from '$lib/i18n/index.svelte';
+  import {
+    LOCALE_OPTIONS,
+    getLocalePreference,
+    setLocalePreference,
+    t,
+  } from '$lib/i18n/index.svelte';
+  import type { LocalePreference } from '$lib/i18n/types';
 
   interface Props {
     open: boolean;
@@ -14,6 +20,11 @@
     if (open && event.key === 'Escape') {
       onClose();
     }
+  }
+
+  function handleLocaleChange(event: Event) {
+    const value = (event.currentTarget as HTMLSelectElement).value as LocalePreference;
+    void setLocalePreference(value);
   }
 </script>
 
@@ -53,33 +64,25 @@
         <!-- Unified 7-Theme Picker -->
         <ThemePicker />
 
-        <!-- Interface Language (RU / EN) -->
+        <!-- Interface Language Dropdown -->
         <div class="space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--ui-text-muted)]">
+          <label
+            for="settings-locale"
+            class="block text-xs font-semibold uppercase tracking-wider text-[var(--ui-text-muted)]"
+          >
             {t('lang.title')}
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick={() => setLocale('ru', true)}
-              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {getLocale() ===
-              'ru'
-                ? 'border-[var(--ui-accent)] bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
-                : 'border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)]'}"
-            >
-              <span>{t('lang.ru')}</span>
-            </button>
-            <button
-              type="button"
-              onclick={() => setLocale('en', true)}
-              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition {getLocale() ===
-              'en'
-                ? 'border-[var(--ui-accent)] bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
-                : 'border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)]'}"
-            >
-              <span>{t('lang.en')}</span>
-            </button>
-          </div>
+          </label>
+          <select
+            id="settings-locale"
+            value={getLocalePreference()}
+            onchange={handleLocaleChange}
+            class="h-11 w-full rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] px-3.5 text-sm font-medium text-[var(--ui-text)] focus:border-[var(--ui-accent)] focus:outline-none"
+          >
+            <option value="auto">{t('lang.auto')}</option>
+            {#each LOCALE_OPTIONS as opt (opt.code)}
+              <option value={opt.code}>{opt.nativeName}</option>
+            {/each}
+          </select>
         </div>
       </div>
     </div>

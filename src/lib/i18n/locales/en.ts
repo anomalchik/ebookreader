@@ -11,6 +11,7 @@ export const en: Record<MessageKey, string> = {
   'nav.mobileAria': 'Mobile navigation',
   'lang.switch': 'Switch interface language',
   'lang.title': 'Interface language',
+  'lang.auto': 'Auto (system language)',
   'lang.ru': 'Русский',
   'lang.en': 'English',
   'theme.title': 'Theme',

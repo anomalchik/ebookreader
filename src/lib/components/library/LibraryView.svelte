@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/i18n/index.svelte';
+  import { getLocale, t } from '$lib/i18n/index.svelte';
   import {
     deleteBook,
     downloadStoredBookFile,
@@ -186,12 +186,13 @@
         })
       : [...books];
 
+    const activeLocale = getLocale();
     switch (sortMode) {
       case 'title':
-        return list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+        return list.sort((a, b) => a.title.localeCompare(b.title, activeLocale));
       case 'author':
         return list.sort((a, b) =>
-          (a.authors[0] ?? '').localeCompare(b.authors[0] ?? '', 'ru'),
+          (a.authors[0] ?? '').localeCompare(b.authors[0] ?? '', activeLocale),
         );
       case 'added':
         return list.sort((a, b) => b.addedAt - a.addedAt);
