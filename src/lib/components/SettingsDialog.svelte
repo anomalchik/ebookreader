@@ -36,7 +36,7 @@
     >
       <div class="flex items-center justify-between border-b border-[var(--ui-border)] px-5 py-4">
         <div class="flex items-center gap-2">
-          <Icon name="cog" class="h-4 w-4 text-[var(--ui-accent)]" />
+          <Icon name="sliders" class="h-4 w-4 text-[var(--ui-accent)]" />
           <h2 class="text-base font-semibold">{t('nav.settings')}</h2>
         </div>
         <button

@@ -151,7 +151,7 @@
           title={t('nav.settings')}
           class="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface-elevated)] text-[var(--ui-text)] transition hover:border-[var(--ui-accent)]"
         >
-          <Icon name="cog" class="h-5 w-5" />
+          <Icon name="sliders" class="h-5 w-5" />
         </button>
       </div>
     </header>

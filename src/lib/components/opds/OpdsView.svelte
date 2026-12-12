@@ -341,7 +341,7 @@
         }}
         class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 text-xs font-medium text-[var(--ui-text-muted)] transition hover:border-[var(--ui-accent)] hover:text-[var(--ui-text)]"
       >
-        <Icon name="settings" class="h-4 w-4" />
+        <Icon name="sliders" class="h-4 w-4" />
         <span>{t('opds.editCatalog')}</span>
       </button>
     </div>
