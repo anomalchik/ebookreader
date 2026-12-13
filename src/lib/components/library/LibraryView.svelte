@@ -50,6 +50,14 @@
   let bookToDelete = $state<StoredBookMeta | null>(null);
   let fileInputEl: HTMLInputElement | undefined = $state();
 
+  // iOS Files.app has no built-in UTI for .fb2 and grays out .fb2 files whenever
+  // a non-empty `accept` filter is set. Omitting `accept` on iOS/iPadOS keeps .fb2 selectable.
+  const isIosDevice =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const fileAccept = isIosDevice ? undefined : '.fb2,.zip,.epub';
+
   async function refreshLibrary() {
     try {
       const [loadedBooks, loadedProgress, estimate] = await Promise.all([
@@ -241,7 +249,7 @@
   bind:this={fileInputEl}
   type="file"
   multiple
-  accept=".fb2,.zip,.epub"
+  accept={fileAccept}
   onchange={onFileInputChange}
   class="hidden"
 />
