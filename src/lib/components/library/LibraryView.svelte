@@ -241,7 +241,7 @@
   bind:this={fileInputEl}
   type="file"
   multiple
-  accept=".epub,.fb2,.zip,application/epub+zip,application/x-fictionbook+xml,application/zip"
+  accept=".fb2,.zip,.epub"
   onchange={onFileInputChange}
   class="hidden"
 />

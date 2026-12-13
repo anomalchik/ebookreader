@@ -71,8 +71,7 @@ export function litePwaPlugin(options: LitePwaOptions): Plugin {
             accept: {
               'application/epub+zip': ['.epub'],
               'application/x-fictionbook+xml': ['.fb2'],
-              'text/xml': ['.fb2'],
-              'application/zip': ['.fb2.zip'],
+              'application/zip': ['.zip', '.fb2.zip'],
             },
           },
         ],
